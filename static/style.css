@@ -191,6 +191,28 @@ input[type="text"], input[type="password"] {
 .secret[open] .countdown { animation: countdown 10s linear forwards; }
 @keyframes countdown { to { transform: scaleX(0); } }
 
+/* --- Admin -------------------------------------------------------------------- */
+
+.stack { display: grid; gap: 0.75rem; }
+.url { font-size: 0.95rem; }
+a { color: var(--gold); }
+.admin .hint a { display: inline-flex; align-items: center; min-height: 3rem; }
+
+.roster { border-top: 1px solid var(--line); }
+.roster > li { border-bottom: 1px solid var(--line); }
+.roster > .hint { padding: 0.75rem 0; }
+.roster details > .stack { padding-bottom: 1rem; }
+.roster details[id^="manage"] > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  cursor: pointer;
+}
+.roster details[id^="manage"] > summary::after { content: "+"; margin-left: auto; color: var(--gold); font-size: 1.5rem; }
+.roster details[id^="manage"][open] > summary::after { content: "\2212"; }
+.roster .dead > span, .roster .removed > span { color: var(--rose); text-decoration: line-through; }
+
 /* --- Hub : lisible à trois mètres ---------------------------------------------- */
 
 .hub { font-size: clamp(16px, 2.6vmin, 30px); }

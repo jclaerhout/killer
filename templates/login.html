@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body_class %}admin{% endblock %}
+{% block body %}
+<main id="screen">
+  <h1 class="title">Coulisses</h1>
+  {% if error %}<p class="message" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/admin/login">
+    <label for="pin">Code PIN de l'organisateur</label>
+    <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required>
+    <button class="btn btn-primary">Entrer</button>
+  </form>
+</main>
+{% endblock %}

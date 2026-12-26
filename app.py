@@ -2,7 +2,6 @@
 
 import hashlib
 import hmac
-import secrets
 import sqlite3
 import threading
 import time
@@ -273,3 +272,141 @@ def hub_page():
 @bp.get("/hub/poll")
 def hub_poll():
     return poll("hub", hub_view())
+
+
+# --- Admin -----------------------------------------------------------------------------
+
+
+def admin_only(route):
+    @wraps(route)
+    def guarded():
+        if session.get("admin"):
+            return route()
+        if "HX-Request" in request.headers:
+            return "", 401, {"HX-Redirect": "/admin"}
+        return redirect("/admin", 303)
+
+    return guarded
+
+
+def admin_view():
+    config = current_app.config["KILLER"]
+    view = engine.admin_view(db())
+    try:
+        view["mission_count"] = len(engine.load_missions(config.missions_file))
+    except GameError:
+        view["mission_count"] = 0
+    view["reconnects"] = []
+    for player in view["players"]:
+        if token := player.pop("reconnect_token"):
+            url = f"{config.base_url}/r/{token}"
+            view["reconnects"].append({**player, "url": url, "qr": qr_code(url)})
+    return view
+
+
+def admin_action(action):
+    message = run_action(action)
+    return after_action("admin", admin_view(), message)
+
+
+def pin_is_right(pin):
+    """Vérifie le code en limitant les essais ratés par adresse IP. None : trop d'essais."""
+    failures = current_app.config["PIN_FAILURES"]
+    ip, now = request.remote_addr, time.monotonic()
+    with current_app.config["PIN_LOCK"]:
+        recent = [t for t in failures.get(ip, []) if now - t < PIN_WINDOW]
+        if len(recent) >= PIN_ATTEMPTS:
+            return None
+        if hmac.compare_digest(pin.encode(), current_app.config["KILLER"].admin_pin.encode()):
+            failures.pop(ip, None)
+            return True
+        failures[ip] = [*recent, now]
+        return False
+
+
+@bp.get("/admin")
+def admin_page():
+    if not session.get("admin"):
+        return render_template("login.html", error=None)
+    return page("admin", admin_view())
+
+
+@bp.post("/admin/login")
+def admin_login():
+    right = pin_is_right(request.form.get("pin", ""))
+    if right:
+        session.permanent = True
+        session["admin"] = True
+        return redirect("/admin", 303)
+    current_app.logger.warning("code PIN refusé pour %s", request.remote_addr)
+    if right is None:
+        return render_template("login.html", error="Trop d'essais. Attends cinq minutes."), 429
+    return render_template("login.html", error="Mauvais code."), 403
+
+
+@bp.get("/admin/poll")
+@admin_only
+def admin_poll():
+    return poll("admin", admin_view())
+
+
+@bp.post("/admin/start")
+@admin_only
+def admin_start():
+    path = current_app.config["KILLER"].missions_file
+    return admin_action(lambda: engine.start_game(db(), engine.load_missions(path)))
+
+
+@bp.post("/admin/kick")
+@admin_only
+def admin_kick():
+    return admin_action(lambda: engine.kick_from_lobby(db(), form_id("player_id")))
+
+
+@bp.post("/admin/remove")
+@admin_only
+def admin_remove():
+    return admin_action(lambda: engine.remove_player(db(), form_id("player_id")))
+
+
+@bp.post("/admin/kill/confirm")
+@admin_only
+def admin_confirm_kill():
+    return admin_action(lambda: engine.confirm_kill(db(), form_id("kill_id")))
+
+
+@bp.post("/admin/kill/cancel")
+@admin_only
+def admin_cancel_kill():
+    return admin_action(lambda: engine.cancel_kill(db(), form_id("kill_id")))
+
+
+@bp.post("/admin/undo")
+@admin_only
+def admin_undo():
+    return admin_action(lambda: engine.undo_last(db(), form_id("snapshot_id")))
+
+
+@bp.post("/admin/reconnect")
+@admin_only
+def admin_reconnect():
+    return admin_action(lambda: engine.create_reconnect(db(), form_id("player_id")))
+
+
+@bp.post("/admin/reconnect/close")
+@admin_only
+def admin_reconnect_close():
+    return admin_action(lambda: engine.close_reconnect(db(), form_id("player_id")))
+
+
+@bp.post("/admin/end")
+@admin_only
+def admin_end():
+    return admin_action(lambda: engine.end_game(db()))
+
+
+@bp.post("/admin/new")
+@admin_only
+def admin_new():
+    keep = request.form.get("keep") == "1"
+    return admin_action(lambda: engine.new_game(db(), keep_players=keep))

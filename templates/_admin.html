@@ -1,0 +1,102 @@
+{# L'organisateur joue aussi : rien ici ne doit permettre de deviner un tueur ou une cible. #}
+{% from "_macros.html" import action, confirm, plural %}
+{% set alive = players|selectattr("status", "equalto", "alive")|list|length %}
+<header>
+  <h1 class="title">Coulisses</h1>
+  <p class="lead">
+    {% if status == "lobby" %}Inscriptions ouvertes, {{ plural(players|length, "joueur", "joueurs") }}.
+    {% elif status == "running" %}Partie en cours, {{ alive }} vivants sur {{ players|length }}.
+    {% else %}Partie terminée.{% endif %}
+  </p>
+</header>
+
+{% for player in reconnects %}
+<section class="card card-alert">
+  <h2>Reconnecter {{ player.name }}</h2>
+  <p>À scanner avec son nouveau téléphone. Le lien marche une seule fois.</p>
+  <div class="qr">{{ player.qr }}</div>
+  <p class="url">{{ player.url }}</p>
+  {{ action("/admin/reconnect/close", "Fermer et annuler ce lien", {"player_id": player.id}, "ghost") }}
+</section>
+{% endfor %}
+
+{% if status == "lobby" %}
+  {{ confirm("start", "Démarrer la partie",
+             "Lancer la partie avec " ~ plural(players|length, "joueur", "joueurs") ~ " ? Plus personne ne pourra s'inscrire.",
+             "/admin/start", "Oui, que le jeu commence", kind="primary") }}
+  <p class="hint">{{ plural(mission_count, "mission disponible", "missions disponibles") }} dans le fichier.</p>
+{% endif %}
+
+{% if status == "running" %}
+<section class="stack">
+  <h2>Meurtres à trancher</h2>
+  {% for kill in open_kills %}
+  <div class="card">
+    <p><strong>{{ kill.victim }}</strong> serait mort à {{ kill.time|clock }}.
+      {{ "Contesté." if kill.status == "contested" else "Pas encore confirmé." }}</p>
+    {{ confirm("validate-" ~ kill.id, "Valider d'office", "Confirmer la mort de " ~ kill.victim ~ " à sa place ?",
+               "/admin/kill/confirm", "Oui, valider", {"kill_id": kill.id}) }}
+    {{ confirm("cancel-" ~ kill.id, "Annuler", "Annuler cette déclaration ? " ~ kill.victim ~ " reste en vie.",
+               "/admin/kill/cancel", "Oui, annuler la déclaration", {"kill_id": kill.id}) }}
+  </div>
+  {% else %}
+  <p class="hint">Aucun pour l'instant.</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if undo %}
+<section class="stack">
+  <h2>Dernier événement</h2>
+  <p>{{ undo.label }}, à {{ undo.created_at|clock }}.</p>
+  {{ confirm("undo-" ~ undo.id, "Annuler cet événement",
+             "Revenir juste avant ? Les meurtres en attente seront annulés aussi.",
+             "/admin/undo", "Oui, revenir en arrière", {"snapshot_id": undo.id}) }}
+</section>
+{% endif %}
+
+<section class="stack">
+  <h2>Joueurs</h2>
+  <ul class="roster">
+    {% for player in players %}
+    <li>
+      <details id="manage-{{ player.id }}">
+        <summary class="{{ player.status }}">
+          <span>{{ player.name }}</span>
+          {% if status != "lobby" %}<small>{{ {"alive": "en vie", "dead": "mort", "removed": "parti"}[player.status] }}</small>{% endif %}
+        </summary>
+        <div class="stack">
+          {{ action("/admin/reconnect", "Reconnecter sur un autre téléphone", {"player_id": player.id}, "ghost") }}
+          {% if status == "lobby" %}
+          {{ confirm("kick-" ~ player.id, "Retirer du lobby", "Retirer " ~ player.name ~ " ? Il faudra se réinscrire pour jouer.",
+                     "/admin/kick", "Oui, retirer", {"player_id": player.id}) }}
+          {% elif status == "running" and player.status == "alive" %}
+          {{ confirm("remove-" ~ player.id, "Retirer de la partie", player.name ~ " quitte la soirée ? La partie continue sans, et ce n'est pas un meurtre.",
+                     "/admin/remove", "Oui, retirer", {"player_id": player.id}) }}
+          {% endif %}
+        </div>
+      </details>
+    </li>
+    {% else %}
+    <li class="hint">Personne pour l'instant.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if status == "running" %}
+  {{ confirm("end", "Terminer la partie maintenant",
+             "Arrêter la partie et tout révéler sur tous les écrans ?",
+             "/admin/end", "Oui, terminer") }}
+{% elif status == "finished" %}
+<section class="stack">
+  <h2>Nouvelle partie</h2>
+  {{ confirm("new-keep", "Rejouer avec les mêmes joueurs",
+             "Effacer les résultats et revenir au lobby avec les mêmes joueurs ?",
+             "/admin/new", "Oui, rejouer", {"keep": 1}, "primary") }}
+  {{ confirm("new-wipe", "Repartir de zéro",
+             "Effacer les résultats et tous les joueurs ? Chacun devra se réinscrire.",
+             "/admin/new", "Oui, tout effacer", {"keep": 0}) }}
+</section>
+{% endif %}
+
+<p class="hint"><a href="/">Ma page de joueur</a></p>
