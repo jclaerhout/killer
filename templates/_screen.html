@@ -1,0 +1,7 @@
+<main id="screen"
+      hx-get="{{ poll_url }}?fp={{ fingerprint }}"
+      hx-trigger="every 3s, refresh from:body"
+      hx-target="this" hx-swap="outerHTML" hx-sync="this:drop">
+  {% if message %}<p class="message" role="alert">{{ message }}</p>{% endif %}
+  {{ content }}
+</main>

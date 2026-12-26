@@ -96,3 +96,34 @@ class Table:
     def undo(self):
         engine.undo_last(self.conn, engine.admin_view(self.conn)["undo"]["id"])
         assert_invariant(self.conn)
+
+
+class Party:
+    """Une partie jouée par HTTP : un client Flask, donc un cookie, par téléphone."""
+
+    HTMX = {"HX-Request": "true"}
+
+    def __init__(self, app):
+        self.app = app
+        self.conn = engine.connect(app.config["KILLER"].db_path)
+        self.phones = {}
+        self.hub = app.test_client()
+
+    def join(self, *names):
+        for name in names:
+            phone = self.app.test_client()
+            response = self.post(phone, "/join", name=name)
+            assert response.status_code == 200 and "Tu es inscrit" in response.text
+            self.phones[name] = phone
+
+    def post(self, client, url, **data):
+        return client.post(url, data=data, headers=self.HTMX)
+
+    def see(self, name):
+        """La page complète telle que le téléphone de ce joueur la reçoit."""
+        response = self.phones[name].get("/")
+        assert response.status_code == 200
+        return response.text
+
+    def see_hub(self):
+        return self.hub.get("/hub").text

@@ -1,0 +1,51 @@
+{# Affiché sur le hub et sur chaque téléphone une fois la partie finie. #}
+{% from "_macros.html" import plural %}
+<div class="results">
+  <div class="podium">
+    <section>
+      <h2>{{ "Dernier survivant" if results.survivors|length == 1 else "Survivants" }}</h2>
+      {% if results.survivors|length == 1 %}
+      <p class="winner">{{ results.survivors[0].name }}</p>
+      {% else %}
+      <ul class="names">
+        {% for player in results.survivors %}
+        <li>{{ player.name }} <small>{{ plural(player.kills, "meurtre", "meurtres") }}</small></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    <section>
+      <h2>{{ "Meilleurs tueurs" if results.best_killers|length > 1 else "Meilleur tueur" }}</h2>
+      {% if results.best_killers %}
+      <p class="winner {{ 'winner-many' if results.best_killers|length > 1 }}">{{ results.best_killers|join(", ") }}</p>
+      <p class="lead">{{ plural(results.best_score, "meurtre", "meurtres") }}{{ " chacun" if results.best_killers|length > 1 }}</p>
+      {% else %}
+      <p class="winner">Personne</p>
+      <p class="lead">Aucun meurtre ce soir. Suspect.</p>
+      {% endif %}
+    </section>
+  </div>
+  <section class="ranking">
+    <h2>Classement</h2>
+    <ol>
+      {% for player in results.ranking %}
+      <li class="{{ player.status }}">
+        <span class="rank">{{ player.rank }}</span>
+        <span class="who">{{ player.name }}{% if player.status == "removed" %} <small>(parti)</small>{% endif %}</span>
+        <span class="score">{{ player.kills }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  <section class="reveal">
+    <h2>Qui a tué qui</h2>
+    <ol class="feed">
+      {% for kill in results.kills %}
+      <li>
+        <time>{{ kill.time|clock }}</time>
+        <div><strong>{{ kill.killer }}</strong> a tué <strong>{{ kill.victim }}</strong><p>{{ kill.mission }}</p></div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>

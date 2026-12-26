@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0a10">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="killer-mode" content="{{ 'test' if test_mode else 'real' }}">
+  <meta name="htmx-config" content='{"timeout": 6000, "allowEval": false, "includeIndicatorStyles": false, "historyCacheSize": 0}'>
+  {% block head %}{% endblock %}
+  <title>Killer</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <p id="offline" class="offline" role="status" hidden>Reconnexion…</p>
+  {% if test_mode %}<p class="test-flag">Mode test</p>{% endif %}
+  {% block body %}{% endblock %}
+</body>
+</html>

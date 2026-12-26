@@ -1,0 +1,201 @@
+/* Thème « velours » : une salle de théâtre éteinte, une seule lumière dorée.
+   Sommaire : couleurs, base, boutons, joueur, admin, hub, résultats. */
+
+@font-face {
+  font-family: "Abril Fatface";
+  src: url("abril-fatface.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --night: #1a0a10;
+  --velvet: #2a111b;
+  --fold: #3a1826;
+  --line: #5a2c3d;
+  --cream: #f6e7df;
+  --rose: #c9a6ab;
+  --gold: #f2b84b;
+  --poster: "Abril Fatface", "Bodoni 72", Didot, Georgia, serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* --- Base --------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--night);
+  color: var(--cream);
+  font: 1.0625rem/1.5 var(--text);
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+small { font-size: 0.8em; color: var(--rose); }
+
+.title { font: 400 3.25rem/1 var(--poster); color: var(--gold); }
+h2 { font: 400 1.5rem/1.2 var(--poster); }
+.lead { font-size: 1.25rem; line-height: 1.4; }
+.hint { color: var(--rose); }
+
+.offline {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  padding: calc(env(safe-area-inset-top) + 0.4rem) 1rem 0.4rem;
+  background: var(--gold);
+  color: var(--night);
+  font-weight: 700;
+  text-align: center;
+}
+
+.test-flag {
+  position: fixed;
+  z-index: 9;
+  right: calc(env(safe-area-inset-right) + 0.5rem);
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--rose);
+  border-radius: 1rem;
+  background: var(--night);
+  color: var(--rose);
+  font-size: 0.8rem;
+}
+
+.message {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--gold);
+  background: var(--fold);
+}
+
+/* Juste après un changement d'écran, les appuis sont ignorés (voir app.js). */
+.settling { pointer-events: none; }
+
+/* --- Boutons et saisie ---------------------------------------------------- */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--gold);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--gold);
+  font: 700 1.0625rem/1.25 var(--text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.btn-primary { background: var(--gold); color: var(--night); }
+.btn-ghost { border-color: var(--line); color: var(--cream); }
+.btn:active { transform: translateY(1px); filter: brightness(0.85); }
+.btn:disabled { opacity: 0.5; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+
+.confirm-box { display: grid; gap: 0.75rem; }
+.confirm[open] > summary { display: none; }
+.confirm[open] > .confirm-box {
+  padding: 1rem;
+  border: 2px solid var(--gold);
+  border-radius: 0.4rem;
+  background: var(--velvet);
+}
+
+label { display: block; margin-bottom: 0.4rem; color: var(--rose); }
+input[type="text"], input[type="password"] {
+  width: 100%;
+  min-height: 3.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--velvet);
+  color: var(--cream);
+  font: 1.375rem var(--text);
+}
+
+/* --- Joueur ----------------------------------------------------------------- */
+
+.player #screen, .admin #screen {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 2.5rem) calc(env(safe-area-inset-right) + 1.25rem)
+           calc(env(safe-area-inset-bottom) + 2rem) calc(env(safe-area-inset-left) + 1.25rem);
+}
+
+.count { font: 400 2rem/1.1 var(--poster); color: var(--gold); }
+
+/* --- Hub : lisible à trois mètres ---------------------------------------------- */
+
+.hub { font-size: clamp(16px, 2.6vmin, 30px); }
+
+.hub #screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 1.6em) calc(env(safe-area-inset-right) + 1.8em)
+           calc(env(safe-area-inset-bottom) + 1.4em) calc(env(safe-area-inset-left) + 1.8em);
+}
+.hub .title { font-size: 5em; }
+.hub h2 { font-size: 1.5em; color: var(--rose); }
+.hub .lead { font-size: 1.4em; }
+.hub .hint { font-size: 1.2em; }
+
+.names { display: flex; flex-wrap: wrap; gap: 0.15em 0.9em; font: 400 2em/1.25 var(--poster); }
+.names small { font-family: var(--text); font-size: 0.5em; }
+.names.dense { font-size: 1.6em; }
+.names-out { font-size: 1.35em; color: var(--rose); }
+.is-new { animation: arrive 1.2s ease-out; }
+@keyframes arrive { from { color: var(--gold); opacity: 0; transform: translateY(0.4em); } }
+
+.hub-lobby, .hub-running { display: grid; gap: 1.2em 2.5em; align-content: start; }
+
+.hub-qr { text-align: center; }
+.qr { overflow: hidden; border-radius: 0.6em; }
+.qr svg { display: block; width: 100%; height: auto; }
+.hub-qr .url { margin-top: 0.4em; font-size: 1.35em; font-weight: 700; }
+
+.hub-count { display: flex; align-items: center; gap: 1em; }
+.hub-count .number { font: 400 8em/0.9 var(--poster); color: var(--gold); }
+.hub-players { display: grid; gap: 0.5em; align-content: start; }
+
+.feed { display: grid; gap: 0.9em; }
+.feed li { display: grid; grid-template-columns: auto 1fr; gap: 0.9em; }
+.feed time { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+.feed p { color: var(--rose); }
+.hub-feed .feed { margin-top: 0.6em; font-size: 1.25em; line-height: 1.3; }
+.hub-feed .feed strong { font: 400 1.4em/1 var(--poster); }
+
+@media (orientation: landscape) {
+  .hub-lobby { grid-template-columns: 1fr 24em; }
+  .hub-lobby .hub-qr { grid-area: 1 / 2 / span 2; }
+  .hub-running { grid-template-columns: 1.15fr 1fr; }
+  .hub-running .hub-feed { grid-area: 1 / 2 / span 2; }
+}
+@media (orientation: portrait) {
+  .hub-lobby .qr { width: 24em; margin: 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-new { animation: none; }
+}

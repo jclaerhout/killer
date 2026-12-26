@@ -1,0 +1,30 @@
+{% from "_macros.html" import action, confirm, plural %}
+{% if screen == "join" %}
+  <h1 class="title">Killer</h1>
+  <p class="lead">Ce soir, quelqu'un aura ton nom sur sa liste. Autant lui donner le bon.</p>
+  <form class="join" method="post" action="/join" hx-post="/join"
+        hx-sync="closest #screen:replace" hx-disabled-elt="find button">
+    <label for="name">Ton prénom</label>
+    <input id="name" name="name" type="text" maxlength="20" required
+           autocomplete="given-name" autocapitalize="words" enterkeyhint="go" hx-preserve>
+    <button class="btn btn-primary">Rejoindre</button>
+  </form>
+
+{% elif screen == "locked" %}
+  <h1 class="title">Killer</h1>
+  <p class="lead">La partie a commencé. Si tu joues déjà, demande un lien de reconnexion à l'organisateur.</p>
+
+{% elif screen == "lobby" %}
+  <h1 class="title">Killer</h1>
+  <p class="lead">Tu es inscrit, <strong>{{ name }}</strong>.</p>
+  <p class="count">{{ plural(count, "joueur présent", "joueurs présents") }}</p>
+  <p class="hint">Garde ton téléphone sur toi. Ta cible et ta mission arriveront ici, sur cette page, dès le coup d'envoi.</p>
+
+{% elif screen == "removed" %}
+  <h1 class="title">Killer</h1>
+  <p class="lead">{{ name }}, tu as quitté la partie. Personne ne te cherche plus.</p>
+
+{% elif screen == "finished" %}
+  <h1 class="title">Rideau&nbsp;!</h1>
+  {% include "_results.html" %}
+{% endif %}

@@ -1,0 +1,23 @@
+{# Un bouton qui agit : toujours en POST, jamais deux envois à la fois. #}
+{% macro action(url, label, fields={}, kind="primary") %}
+<form method="post" action="{{ url }}" hx-post="{{ url }}"
+      hx-sync="closest #screen:replace" hx-disabled-elt="find button">
+  {% for key, value in fields.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  <button class="btn btn-{{ kind }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{# Le même, avec une étape de confirmation dans la page. L'identifiant sert à garder
+   l'étape ouverte si le polling rafraîchit l'écran autour (voir app.js). #}
+{% macro confirm(id, label, question, url, yes, fields={}, kind="ghost") %}
+<details class="confirm" id="{{ id }}">
+  <summary class="btn btn-{{ kind }}">{{ label }}</summary>
+  <div class="confirm-box">
+    <p>{{ question }}</p>
+    {{ action(url, yes, fields) }}
+    <button type="button" class="btn btn-ghost" data-close>Non, revenir</button>
+  </div>
+</details>
+{% endmacro %}
+
+{% macro plural(count, one, many) %}{{ count }} {{ one if count < 2 else many }}{% endmacro %}

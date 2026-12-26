@@ -1,0 +1,239 @@
+"""Couche web du killer : routes, cookies et polling. Les règles sont dans engine.py."""
+
+import hashlib
+import hmac
+import secrets
+import sqlite3
+import threading
+import time
+from functools import wraps
+
+import segno
+from flask import (
+    Blueprint, Flask, current_app, g, make_response, redirect, render_template, request, session,
+)
+from markupsafe import Markup
+
+import config as configuration
+import engine
+from engine import GameError
+
+SESSION_SECONDS = 48 * 3600
+PIN_ATTEMPTS = 5
+PIN_WINDOW = 5 * 60  # secondes
+
+bp = Blueprint("killer", __name__)
+
+
+def create_app(config=None):
+    config = config or configuration.load()
+    configuration.prepare_data(config)
+
+    app = Flask(__name__)
+    # Le PIN entre dans la clé : le changer déconnecte tous les admins.
+    app.secret_key = config.secret_key + config.admin_pin
+    # Les cookies ne dépendent pas du port : sans suffixe, le mode test et la vraie
+    # partie se voleraient leurs sessions.
+    suffix = "_test" if config.test_mode else ""
+    app.config.update(
+        KILLER=config,
+        PLAYER_COOKIE="killer_player" + suffix,
+        PIN_FAILURES={},
+        PIN_LOCK=threading.Lock(),
+        SESSION_COOKIE_NAME="killer_admin" + suffix,
+        SESSION_COOKIE_SAMESITE="Lax",
+        PERMANENT_SESSION_LIFETIME=SESSION_SECONDS,
+        MAX_CONTENT_LENGTH=16 * 1024,
+    )
+    app.logger.setLevel("INFO")
+    # Par défaut Flask écrit le chemin demandé, donc un éventuel jeton /r/<jeton>.
+    app.log_exception = lambda exc_info: app.logger.error(
+        "erreur imprévue dans %s", request.endpoint, exc_info=exc_info
+    )
+    app.register_blueprint(bp)
+    app.add_template_filter(clock)
+    app.context_processor(lambda: {"test_mode": config.test_mode})
+    app.teardown_appcontext(close_db)
+    app.after_request(set_headers)
+    app.register_error_handler(404, lambda e: (message_page("Cette page n'existe pas."), 404))
+    app.register_error_handler(
+        500, lambda e: (message_page("Petit souci technique. Recharge la page."), 500)
+    )
+    return app
+
+
+# --- Outils ----------------------------------------------------------------------
+
+
+def db():
+    """Une connexion SQLite par requête, fermée à la fin par close_db."""
+    if "db" not in g:
+        g.db = engine.connect(current_app.config["KILLER"].db_path)
+    return g.db
+
+
+def close_db(_error):
+    if "db" in g:
+        g.pop("db").close()
+
+
+def set_headers(response):
+    if request.endpoint != "static":
+        response.headers["Cache-Control"] = "no-store"
+    # Le navigateur lui-même refuse tout ce qui viendrait d'ailleurs que de ce serveur.
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+    )
+    response.headers["Referrer-Policy"] = "same-origin"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+def clock(timestamp):
+    return time.strftime("%Hh%M", time.localtime(timestamp))
+
+
+def qr_code(url):
+    svg = segno.make(url, error="m", micro=False).svg_inline(
+        omitsize=True, border=4, dark="#1a0a10", light="#fff6ee"
+    )
+    return Markup(svg)
+
+
+def form_id(name):
+    """Identifiant reçu d'un formulaire. -1 ne correspond jamais à rien."""
+    value = request.form.get(name, -1, type=int)
+    return value if 0 < value < 2**63 else -1  # au-delà, SQLite lèverait une erreur
+
+
+def message_page(message):
+    return render_template("message.html", message=message)
+
+
+# --- Polling -----------------------------------------------------------------------
+
+
+def fragment(name, view, message=None):
+    """Le contenu vivant d'un écran, avec son empreinte.
+
+    Le navigateur renvoie l'empreinte à chaque appel ; poll() répond 204 tant qu'elle
+    est la même. Le message n'en fait pas partie : il reste affiché jusqu'au prochain
+    vrai changement.
+    """
+    content = render_template(f"_{name}.html", **view)
+    fingerprint = hashlib.sha256(content.encode()).hexdigest()[:16]
+    html = render_template(
+        "_screen.html",
+        content=Markup(content),
+        fingerprint=fingerprint,
+        poll_url=f"/{name}/poll",
+        message=message,
+    )
+    return Markup(html), fingerprint
+
+
+def page(name, view):
+    html, _ = fragment(name, view)
+    return render_template("page.html", name=name, screen=html)
+
+
+def poll(name, view):
+    html, fingerprint = fragment(name, view)
+    if request.args.get("fp") == fingerprint:
+        return "", 204
+    return html
+
+
+def run_action(action):
+    """Exécute une action du moteur. Renvoie le message à afficher si elle est refusée."""
+    try:
+        action()
+    except GameError as error:
+        current_app.logger.info("%s : refusé (%s)", request.endpoint, error)
+        return str(error)
+    except (engine.InvariantError, sqlite3.Error):
+        current_app.logger.exception("%s : annulé, rien n'a été enregistré", request.endpoint)
+        return "Petit souci technique, rien n'a été enregistré. Réessaie."
+    current_app.logger.info("%s : ok", request.endpoint)
+    return None
+
+
+def after_action(name, view, message):
+    """HTMX reçoit l'écran à jour ; un formulaire classique est redirigé."""
+    if "HX-Request" in request.headers:
+        return make_response(fragment(name, view, message)[0])
+    return redirect("/" if name == "player" else f"/{name}", 303)
+
+
+# --- Joueur --------------------------------------------------------------------------
+
+
+def session_token():
+    return request.cookies.get(current_app.config["PLAYER_COOKIE"])
+
+
+def set_session_token(response, token):
+    response.set_cookie(
+        current_app.config["PLAYER_COOKIE"],
+        token,
+        max_age=SESSION_SECONDS,
+        httponly=True,
+        samesite="Lax",
+    )
+    return response
+
+
+def player_action(action):
+    """action reçoit l'identifiant du joueur, tiré de son cookie et de rien d'autre."""
+
+    def with_player():
+        me = engine.player_id_from_session(db(), session_token())
+        if me is None:
+            raise GameError("Tu n'es plus connecté à la partie sur ce téléphone.")
+        action(me)
+
+    message = run_action(with_player)
+    return after_action("player", engine.player_view(db(), session_token()), message)
+
+
+@bp.get("/")
+def player_page():
+    return page("player", engine.player_view(db(), session_token()))
+
+
+@bp.get("/player/poll")
+def player_poll():
+    return poll("player", engine.player_view(db(), session_token()))
+
+
+@bp.post("/join")
+def join():
+    token = session_token()
+
+    def register():
+        nonlocal token
+        if engine.player_id_from_session(db(), token) is not None:
+            raise GameError("Tu es déjà inscrit sur ce téléphone.")
+        token = engine.join(db(), request.form.get("name", ""))
+
+    message = run_action(register)
+    response = after_action("player", engine.player_view(db(), token), message)
+    return response if message else set_session_token(response, token)
+
+
+# --- Hub ------------------------------------------------------------------------------
+
+
+def hub_view():
+    url = current_app.config["KILLER"].base_url + "/"
+    return {**engine.hub_view(db()), "url": url, "qr": qr_code(url)}
+
+
+@bp.get("/hub")
+def hub_page():
+    return page("hub", hub_view())
+
+
+@bp.get("/hub/poll")
+def hub_poll():
+    return poll("hub", hub_view())
