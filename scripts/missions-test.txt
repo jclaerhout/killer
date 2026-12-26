@@ -1,0 +1,21 @@
+# Fausses missions pour ./run.sh --test : on peut essayer l'app sans se gâcher la surprise.
+Essai 1 : lui faire dire « test ».
+Essai 2 : lui faire regarder le plafond.
+Essai 3 : lui faire répéter exactement la même phrase deux fois, sans qu'il ou elle se rende compte de quoi que ce soit.
+Essai 4 : lui faire dire « erreur 404 ».
+Essai 5 : lui faire brancher un câble réseau.
+Essai 6 : lui faire dire que ça marche sur sa machine.
+Essai 7 : lui faire redémarrer un appareil.
+Essai 8 : lui faire demander le mot de passe du Wi-Fi.
+Essai 9 : lui faire dire « ping ».
+Essai 10 : lui faire répondre « pong ».
+Essai 11 : lui faire lire une adresse IP à voix haute.
+Essai 12 : lui faire dire que c'est la faute du DNS.
+Essai 13 : lui faire chercher un chargeur dans une autre pièce.
+Essai 14 : lui faire dire « en production ».
+Essai 15 : lui faire compter les prises de la pièce.
+Essai 16 : lui faire éteindre puis rallumer quelque chose.
+Essai 17 : lui faire dire « sauvegarde ».
+Essai 18 : lui faire montrer son fond d'écran à quelqu'un.
+Essai 19 : lui faire dire « mise à jour ».
+Essai 20 : lui faire prononcer le mot « protocole ».

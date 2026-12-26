@@ -1,9 +1,9 @@
 """Réglages de Gunicorn, lus automatiquement quand on le lance depuis ce dossier."""
 
-import config
+from config import load  # pas « import config » : Gunicorn y verrait un de ses réglages
 
 wsgi_app = "app:create_app()"
-bind = f"0.0.0.0:{config.load().port}"
+bind = f"0.0.0.0:{load().port}"
 
 workers = 1  # un seul processus : l'état est dans SQLite, les essais de PIN en mémoire
 worker_class = "gthread"

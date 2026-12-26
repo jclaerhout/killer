@@ -44,7 +44,7 @@
       {% for death in feed %}
       <li data-key="mort-{{ death.victim }}">
         <time>{{ death.time|clock }}</time>
-        <div><strong>{{ death.victim }}</strong><p>{{ death.mission }}</p></div>
+        <div><strong>{{ death.victim }}</strong><p>{{ death.mission|french }}</p></div>
       </li>
       {% endfor %}
     </ol>

@@ -7,10 +7,9 @@
       {% if results.survivors|length == 1 %}
       <p class="winner">{{ results.survivors[0].name }}</p>
       {% else %}
-      <ul class="names">
-        {% for player in results.survivors %}
-        <li>{{ player.name }} <small>{{ plural(player.kills, "meurtre", "meurtres") }}</small></li>
-        {% endfor %}
+      {# Triés par nombre de meurtres ; le détail est dans le classement juste en dessous. #}
+      <ul class="names {{ 'many' if results.survivors|length > 4 }}">
+        {% for player in results.survivors %}<li>{{ player.name }}</li>{% endfor %}
       </ul>
       {% endif %}
     </section>
@@ -43,7 +42,7 @@
       {% for kill in results.kills %}
       <li>
         <time>{{ kill.time|clock }}</time>
-        <div><strong>{{ kill.killer }}</strong> a tué <strong>{{ kill.victim }}</strong><p>{{ kill.mission }}</p></div>
+        <div><strong>{{ kill.killer }}</strong> a tué <strong>{{ kill.victim }}</strong><p>{{ kill.mission|french }}</p></div>
       </li>
       {% endfor %}
     </ol>

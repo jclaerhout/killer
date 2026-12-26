@@ -10,16 +10,6 @@
   </p>
 </header>
 
-{% for player in reconnects %}
-<section class="card card-alert">
-  <h2>Reconnecter {{ player.name }}</h2>
-  <p>À scanner avec son nouveau téléphone. Le lien marche une seule fois.</p>
-  <div class="qr">{{ player.qr }}</div>
-  <p class="url">{{ player.url }}</p>
-  {{ action("/admin/reconnect/close", "Fermer et annuler ce lien", {"player_id": player.id}, "ghost") }}
-</section>
-{% endfor %}
-
 {% if status == "lobby" %}
   {{ confirm("start", "Démarrer la partie",
              "Lancer la partie avec " ~ plural(players|length, "joueur", "joueurs") ~ " ? Plus personne ne pourra s'inscrire.",
@@ -64,9 +54,19 @@
         <summary class="{{ player.status }}">
           <span>{{ player.name }}</span>
           {% if status != "lobby" %}<small>{{ {"alive": "en vie", "dead": "mort", "removed": "parti"}[player.status] }}</small>{% endif %}
+          {% if player.link %}<small>lien prêt</small>{% endif %}
         </summary>
         <div class="stack">
-          {{ action("/admin/reconnect", "Reconnecter sur un autre téléphone", {"player_id": player.id}, "ghost") }}
+          {% if player.link %}
+          <div class="card card-alert">
+            <p>À scanner avec le nouveau téléphone de {{ player.name }}. Ce lien ne marche qu'une fois.</p>
+            <div class="qr">{{ player.qr }}</div>
+            <p class="url">{{ player.link }}</p>
+            {{ action("/admin/reconnect/close", "Annuler ce lien", {"player_id": player.id}, "ghost") }}
+          </div>
+          {% else %}
+          {{ action("/admin/reconnect", "Reconnecter", {"player_id": player.id}, "ghost") }}
+          {% endif %}
           {% if status == "lobby" %}
           {{ confirm("kick-" ~ player.id, "Retirer du lobby", "Retirer " ~ player.name ~ " ? Il faudra se réinscrire pour jouer.",
                      "/admin/kick", "Oui, retirer", {"player_id": player.id}) }}

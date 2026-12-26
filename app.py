@@ -51,6 +51,7 @@ def create_app(config=None):
     )
     app.register_blueprint(bp)
     app.add_template_filter(clock)
+    app.add_template_filter(french)
     app.context_processor(lambda: {"test_mode": config.test_mode})
     app.teardown_appcontext(close_db)
     app.after_request(set_headers)
@@ -90,6 +91,14 @@ def set_headers(response):
 
 def clock(timestamp):
     return time.strftime("%Hh%M", time.localtime(timestamp))
+
+
+def french(text):
+    """Espaces insécables : un guillemet ou un « ? » ne reste jamais seul en bout de ligne."""
+    text = text.replace("« ", "«\u00a0")
+    for sign in "»?!:;":
+        text = text.replace(f" {sign}", f"\u00a0{sign}")
+    return text
 
 
 def qr_code(url):
@@ -296,11 +305,10 @@ def admin_view():
         view["mission_count"] = len(engine.load_missions(config.missions_file))
     except GameError:
         view["mission_count"] = 0
-    view["reconnects"] = []
     for player in view["players"]:
         if token := player.pop("reconnect_token"):
-            url = f"{config.base_url}/r/{token}"
-            view["reconnects"].append({**player, "url": url, "qr": qr_code(url)})
+            player["link"] = f"{config.base_url}/r/{token}"
+            player["qr"] = qr_code(player["link"])
     return view
 
 

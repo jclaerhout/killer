@@ -26,7 +26,7 @@
   {% if accusation %}
   <section class="card card-alert">
     <h2>{{ accusation.killer }} déclare t'avoir tué</h2>
-    <p>Mission accomplie&nbsp;: <strong>{{ accusation.mission }}</strong></p>
+    <p>Mission accomplie&nbsp;: <strong>{{ accusation.mission|french }}</strong></p>
     {% if accusation.status == "contested" %}
       <p class="hint">Tu as contesté. Réglez ça de vive voix ou demandez à l'organisateur.</p>
       {{ action("/kill/confirm", "Finalement oui, je suis mort", {"kill_id": accusation.id}) }}
@@ -50,7 +50,7 @@
       <h2>Ta cible</h2>
       <p class="target">{{ target }}</p>
       <h2>Ta mission</h2>
-      <p class="mission">{{ mission }}</p>
+      <p class="mission">{{ mission|french }}</p>
       <div class="countdown"></div>
     </div>
   </details>
@@ -77,7 +77,7 @@
   <p class="lead"><strong>{{ killer }}</strong> t'a eu à {{ time|clock }}, {{ name }}.</p>
   <section class="card">
     <h2>Sa mission</h2>
-    <p class="mission">{{ mission }}</p>
+    <p class="mission">{{ mission|french }}</p>
   </section>
   <p>Les morts ne parlent pas&nbsp;: ne révèle rien aux vivants, ni ton assassin, ni ta cible, ni ta mission.</p>
 

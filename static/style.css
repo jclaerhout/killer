@@ -72,6 +72,9 @@ h2 { font: 400 1.5rem/1.2 var(--poster); }
 }
 
 .message {
+  position: sticky;  /* visible même si la page est défilée */
+  z-index: 5;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
   padding: 0.75rem 1rem;
   border-left: 4px solid var(--gold);
   background: var(--fold);
@@ -146,7 +149,7 @@ input[type="text"], input[type="password"] {
 
 .count { font: 400 2rem/1.1 var(--poster); color: var(--gold); }
 
-.greeting { font: 400 1.75rem/1.15 var(--poster); padding-right: 4rem; }
+.greeting { font: 400 1.75rem/1.15 var(--poster); }
 
 .card {
   display: grid;
@@ -194,6 +197,7 @@ input[type="text"], input[type="password"] {
 /* --- Admin -------------------------------------------------------------------- */
 
 .stack { display: grid; gap: 0.75rem; }
+.admin header { display: grid; gap: 0.5rem; }
 .url { font-size: 0.95rem; }
 a { color: var(--gold); }
 .admin .hint a { display: inline-flex; align-items: center; min-height: 3rem; }
@@ -218,8 +222,9 @@ a { color: var(--gold); }
 .hub { font-size: clamp(16px, 2.6vmin, 30px); }
 
 .hub #screen {
-  min-height: 100vh;
-  min-height: 100dvh;
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
   padding: calc(env(safe-area-inset-top) + 1.6em) calc(env(safe-area-inset-right) + 1.8em)
            calc(env(safe-area-inset-bottom) + 1.4em) calc(env(safe-area-inset-left) + 1.8em);
 }
@@ -229,13 +234,28 @@ a { color: var(--gold); }
 .hub .hint { font-size: 1.2em; }
 
 .names { display: flex; flex-wrap: wrap; gap: 0.15em 0.9em; font: 400 2em/1.25 var(--poster); }
+.names + h2 { margin-top: 0.5em; }
 .names small { font-family: var(--text); font-size: 0.5em; }
 .names.dense { font-size: 1.6em; }
 .names-out { font-size: 1.35em; color: var(--rose); }
 .is-new { animation: arrive 1.2s ease-out; }
 @keyframes arrive { from { color: var(--gold); opacity: 0; transform: translateY(0.4em); } }
 
-.hub-lobby, .hub-running { display: grid; gap: 1.2em 2.5em; align-content: start; }
+.hub-lobby, .hub-running { display: grid; gap: 1.2em 2.5em; min-height: 0; }
+.hub-lobby { align-content: center; }
+.hub-running { grid-template-rows: auto auto 1fr; }
+
+/* Les longues listes défilent dans leur coin : les joueurs restent toujours visibles. */
+.hub-feed, .hub .reveal { display: flex; flex-direction: column; min-height: 0; }
+.hub .feed {
+  flex: 1;
+  align-content: start;
+  min-height: 0;
+  padding-bottom: 2.5em;
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 2.5em), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 2.5em), transparent);
+}
 
 .hub-qr { text-align: center; }
 .qr { overflow: hidden; border-radius: 0.6em; }
@@ -256,11 +276,40 @@ a { color: var(--gold); }
 @media (orientation: landscape) {
   .hub-lobby { grid-template-columns: 1fr 24em; }
   .hub-lobby .hub-qr { grid-area: 1 / 2 / span 2; }
-  .hub-running { grid-template-columns: 1.15fr 1fr; }
+  .hub-running { grid-template: auto 1fr / 1.15fr 1fr; }
   .hub-running .hub-feed { grid-area: 1 / 2 / span 2; }
 }
 @media (orientation: portrait) {
   .hub-lobby .qr { width: 24em; margin: 0 auto; }
+}
+
+/* --- Résultats, sur le hub et sur les téléphones ----------------------------------- */
+
+.results { display: grid; gap: 2em; min-height: 0; }
+.podium { display: grid; gap: 1.5em; }
+.podium h2 { color: var(--rose); }
+.winner { font: 400 3.25em/1.05 var(--poster); color: var(--gold); }
+.winner-many { font-size: 2em; }
+.player .names { font-size: 1.6rem; }
+.hub .names.many { font-size: 1.3em; }
+
+.ranking ol { margin-top: 0.5em; }
+.ranking li { display: flex; gap: 0.8em; padding: 0.35em 0; border-bottom: 1px solid var(--line); }
+.ranking .rank { min-width: 1.4em; color: var(--rose); font-variant-numeric: tabular-nums; }
+.ranking .score { margin-left: auto; color: var(--gold); font-weight: 700; }
+.ranking .alive .who { font-weight: 700; }
+.ranking .dead .who, .ranking .removed .who { color: var(--rose); }
+.reveal .feed { margin-top: 0.75em; }
+
+.hub .podium { grid-template-columns: 1fr 1fr; gap: 2em; }
+.hub .results { grid-template-rows: auto auto 1fr; gap: 1.2em 2em; }
+.hub .ranking ol { columns: 2; column-gap: 2em; }
+.hub .ranking li { break-inside: avoid; }
+.hub .reveal .feed { gap: 0.55em; line-height: 1.3; }
+
+@media (orientation: landscape) {
+  .hub .results { grid-template: auto 1fr / 1fr 1fr; }
+  .hub .podium { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

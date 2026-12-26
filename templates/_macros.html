@@ -13,7 +13,7 @@
 <details class="confirm" id="{{ id }}">
   <summary class="btn btn-{{ kind }}">{{ label }}</summary>
   <div class="confirm-box">
-    <p>{{ question }}</p>
+    <p>{{ question|french }}</p>
     {{ action(url, yes, fields) }}
     <button type="button" class="btn btn-ghost" data-close>Non, revenir</button>
   </div>

@@ -1,0 +1,68 @@
+# ATTENTION, organisateur : si tu joues, ne lis pas la suite !
+#
+# Une mission par ligne. Les lignes vides et celles qui commencent par # sont ignorées.
+# Le fichier est relu à chaque démarrage de partie.
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+
+# Faire dire
+Lui faire dire trois fois « waouh » dans la même conversation.
+Lui faire dire le mot « crocodile ».
+Lui faire dire « tu as raison » à quelqu'un d'autre que toi.
+Lui faire dire le mot « parapluie ».
+Lui faire compter à voix haute jusqu'à dix.
+Lui faire prononcer un mot dans une langue autre que le français et l'anglais.
+Lui faire citer le titre d'un dessin animé de son enfance.
+Lui faire dire « c'est pas moi ».
+Lui faire épeler un mot, lettre par lettre.
+Lui faire réciter au moins un vers d'un poème ou d'une fable.
+Lui faire chanter ou fredonner au moins cinq secondes d'une chanson.
+Lui faire imiter le cri d'un animal.
+
+# Faire un geste
+Lui faire lever les deux bras au-dessus de la tête.
+Lui faire fermer les yeux pendant au moins cinq secondes.
+Lui faire regarder sous un meuble.
+Lui faire te taper dans la main deux fois au cours de la soirée.
+Lui faire tenir en équilibre sur un pied pendant trois secondes.
+Lui faire applaudir quelqu'un.
+Lui faire toucher le bout de son propre nez.
+Lui faire faire un tour complet sur soi-même.
+Lui faire mimer un métier ou un film.
+Lui faire comparer la taille de sa main avec la tienne, paume contre paume.
+Lui faire dessiner un animal sur un bout de papier.
+Lui faire prendre une photo de toi avec son propre téléphone.
+
+# Faire toucher ou porter un objet
+Lui faire porter un chapeau, un bonnet ou une couronne.
+Lui faire porter tes lunettes, ton écharpe ou ta veste.
+Lui faire tenir ton verre pendant que tu refais ton lacet.
+Lui faire garder une petite cuillère en poche ou en main pendant une minute.
+Lui faire prendre un livre en main et en lire une phrase à voix haute.
+Lui faire plier une serviette en papier en forme de quelque chose.
+Lui faire tenir un coussin dans les bras.
+Lui faire ramasser un objet que tu as fait tomber.
+Lui faire accepter un objet emballé ou caché dans ta main, sans savoir ce que c'est.
+Lui faire déplacer une chaise pour toi.
+
+# Obtenir une réponse précise
+Lui faire dire quel jour de la semaine tombait son dernier anniversaire.
+Lui faire avouer une bêtise de quand il ou elle était enfant.
+Lui faire nommer trois capitales d'affilée.
+Lui faire dire quel superpouvoir il ou elle choisirait.
+Lui faire donner le prénom d'un ou d'une prof de son enfance.
+Lui faire répondre « non » à trois questions de suite.

@@ -1,0 +1,126 @@
+# Killer digital
+
+Un killer pour une soirée d'une douzaine de personnes : chacun reçoit sur son téléphone une cible et une mission secrètes, et un iPad posé dans la pièce affiche les vivants, les morts et le fil des éliminations.
+
+Tout tourne sur un laptop, sur le Wi-Fi local. Une fois l'installation faite, Internet n'est plus nécessaire.
+
+> **Organisateur, tu joues aussi.** Trois endroits contiennent des secrets : `missions.txt`, la base `data/killer.db`, et le lien de reconnexion d'un autre joueur. Ne les ouvre pas pendant la partie. L'admin, le hub et les logs, eux, sont sans danger.
+
+## Installation
+
+Il faut Python 3 avec de quoi créer un venv. Sur Ubuntu, l'un des deux paquets suffit :
+
+    sudo apt install python3-venv     # ou python3-pip, déjà présent sur ce laptop
+
+Le reste est fait par `./run.sh` au premier lancement (connexion Internet nécessaire cette fois-là).
+
+## Lancement
+
+    ./run.sh
+
+Le script crée le venv, installe les dépendances, prépare `.env` et la base, puis affiche les adresses des joueurs, du hub et de l'admin. Au tout premier lancement, il génère aussi le code PIN de l'admin et l'affiche.
+
+`Ctrl+C` arrête le serveur. Relancer `./run.sh` reprend la partie exactement où elle en était, téléphones connectés compris.
+
+Tant que le serveur tourne, la mise en veille du laptop est bloquée (`systemd-inhibit`).
+
+### Essayer seul, sans toucher à la vraie partie
+
+    ./run.sh --test                                # terminal 1, port 8001
+    .venv/bin/python scripts/bots.py 6             # terminal 2 : 6 faux joueurs
+    .venv/bin/python scripts/bots.py 6 --attaque   # variante : ils tuent aussi
+
+Inscris-toi avec ton téléphone, puis démarre la partie dans l'admin **du port 8001** (même code PIN). Les bots confirment leur mort au bout de 2 secondes. Avec `--attaque`, l'un d'eux finira par déclarer t'avoir tué.
+
+Le mode test a sa base (`data-test/`), ses cookies et ses fausses missions (`scripts/missions-test.txt`). Un badge « Mode test » s'affiche sur tous les écrans, et les bots refusent de jouer sur la vraie partie.
+
+## Configuration
+
+Dans `.env`, créé au premier lancement à partir de `.env.example` :
+
+| Variable | Rôle | Par défaut |
+|---|---|---|
+| `ADMIN_PIN` | Code de `/admin`, au moins 4 chiffres. Le changer déconnecte les admins. | généré |
+| `PORT` | Port d'écoute. Le mode test utilise le suivant. | 8000 |
+| `BASE_URL` | Adresse reprise dans les QR codes, par exemple `http://192.168.1.36:8000`. | détectée |
+
+Relance `./run.sh` après une modification.
+
+Les missions sont dans `missions.txt`, une par ligne, relues à chaque démarrage de partie. Il en faut au moins autant que de joueurs. Pour ne pas te gâcher la surprise, fais-les relire par quelqu'un qui ne joue pas.
+
+## Déroulé d'une partie
+
+1. **Lobby.** Ouvre `/hub` sur l'iPad. Chacun scanne le QR code et entre son prénom. Toi aussi.
+2. **Démarrage.** Dans `/admin`, « Démarrer la partie ». Plus personne ne peut s'inscrire ensuite.
+3. **Chasse.** Chacun révèle sa cible et sa mission, qui se remasquent après 10 secondes. Mission accomplie : « J'ai tué ma cible ».
+4. **Confirmation.** La victime confirme sur son téléphone. Le tueur hérite alors de sa cible et de sa mission. Si elle conteste, réglez-le de vive voix, ou tranche dans l'admin : tu n'y verras que le nom de la victime.
+5. **Fin.** Quand il reste un survivant, ou quand tu cliques sur « Terminer la partie maintenant ». Tout est révélé sur tous les écrans.
+
+Dans l'admin, touche un nom pour reconnecter ou retirer un joueur. « Annuler cet événement » revient juste avant la dernière élimination, le dernier retrait ou la fin de partie, autant de fois que nécessaire.
+
+**Téléphone changé, déchargé ou cookies perdus :** admin, nom du joueur, « Reconnecter », puis fais scanner le QR code. L'ancien téléphone est déconnecté.
+
+## Checklist du jour J
+
+- [ ] Laptop **sur secteur**, connecté au Wi-Fi de la soirée.
+- [ ] **IP du laptop réservée dans le DHCP.** Si elle change, les QR codes et toutes les sessions sont perdus : un cookie est lié à l'adresse.
+- [ ] Wi-Fi **sans isolation des clients**. Attention aux réseaux « invités », qui l'activent souvent.
+- [ ] `./run.sh` lancé une fois avec Internet, et l'adresse affichée est bien celle du Wi-Fi.
+- [ ] iPad : verrouillage automatique sur « Jamais » (Réglages, Luminosité et affichage), branché.
+- [ ] iPad : `/hub` ajouté à l'écran d'accueil depuis Safari, pour l'avoir en plein écran.
+- [ ] Un tour complet testé avec **un iPhone et un Android**.
+- [ ] Code PIN noté, et `/admin` ouvert sur ton téléphone.
+- [ ] Mode test arrêté.
+
+## Dépannage
+
+**Un téléphone n'ouvre pas la page.**
+Vérifie qu'il est sur le même Wi-Fi, sans VPN, et que l'adresse commence par `http://` et non `https://`. Si aucun téléphone n'y arrive, regarde le pare-feu avec `sudo ufw status`. S'il est actif :
+
+    sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp   # ouvre le port au réseau local
+
+**L'adresse affichée est fausse** (Docker, Tailscale ou autre VPN). `ip -br addr` donne la bonne ; mets-la dans `BASE_URL` et relance.
+
+**« Reconnexion… » reste affiché.** Le téléphone ne joint plus le serveur : Wi-Fi coupé ou serveur arrêté. Le bandeau disparaît tout seul au retour, sans recharger la page.
+
+**Un joueur retombe sur « La partie a commencé ».** Il a changé de navigateur, est en navigation privée, ou a ouvert le QR code dans une autre application que Safari ou Chrome. Reconnecte-le depuis l'admin.
+
+**« Trop d'essais » sur le code PIN.** Attends cinq minutes, ou relance le serveur. Le code est dans `.env`.
+
+**« Address already in use ».** Un autre serveur occupe le port : `ss -ltnp | grep 8000`.
+
+**Le venv ne marche plus** (par exemple après une mise à jour de Python). Avec Internet : `rm -rf .venv`, puis `./run.sh`. La partie n'est pas touchée.
+
+**Sauvegarder ou repartir de zéro.** Tout l'état est dans `data/`. Serveur arrêté, copie ce dossier pour le sauvegarder, ou renomme-le pour repartir d'une base vide.
+
+**Logs.** Ils s'affichent dans le terminal : une ligne par action, sans cible, tueur, mission ni jeton. Il n'y a volontairement pas de journal d'accès, car l'heure et l'IP d'une déclaration suffiraient à trahir un tueur.
+
+## Pour lire le code
+
+| Fichier | Contenu |
+|---|---|
+| `engine.py` | Les règles, les transactions, et les vues qui décident ce que chaque écran peut savoir |
+| `app.py` | Les routes, les cookies, le polling |
+| `config.py` | `.env`, clé secrète, détection de l'IP |
+| `templates/_*.html` | Les fragments rechargés toutes les 3 secondes |
+| `static/app.js` | Masquage des secrets, confort du polling, bandeau de reconnexion |
+
+Les tests durent environ 20 secondes :
+
+    .venv/bin/python -m pytest -q
+
+## Décisions
+
+Les points que le cahier des charges laissait ouverts :
+
+- **La fin manuelle s'annule aussi**, comme une élimination, en cas d'appui par erreur.
+- **Nouvelle partie** n'est possible qu'une fois la partie terminée. « Rejouer avec les mêmes joueurs » ne garde pas ceux qui ont été retirés. Les résultats précédents sont effacés.
+- **Un joueur retiré** apparaît « a quitté la partie » sur le hub. Ses meurtres comptent dans le classement.
+- **Sans aucun meurtre**, le meilleur tueur est « Personne ».
+- **Les résultats** sont visibles par tous à la fin, même sur un téléphone sans session.
+- **Le lien de reconnexion** ouvre d'abord une page avec un bouton. Sinon, l'aperçu automatique d'une messagerie suffirait à le consommer.
+- **Annuler un événement** ne touche pas aux sessions : un joueur reconnecté entre-temps le reste.
+- **Code PIN :** 5 essais ratés par adresse IP toutes les 5 minutes, pour qu'un invité ne puisse pas bloquer l'organisateur.
+- **Après chaque changement d'écran**, les appuis sont ignorés pendant 0,6 seconde, pour ne pas valider sa mort parce qu'un bouton vient d'arriver sous le doigt.
+- **Heures affichées :** celle de la confirmation sur le hub, celle de la déclaration dans l'admin.
+- **Police :** Abril Fatface, licence libre OFL, servie localement.
