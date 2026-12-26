@@ -20,6 +20,67 @@
   <p class="count">{{ plural(count, "joueur présent", "joueurs présents") }}</p>
   <p class="hint">Garde ton téléphone sur toi. Ta cible et ta mission arriveront ici, sur cette page, dès le coup d'envoi.</p>
 
+{% elif screen == "playing" %}
+  <h1 class="greeting">{{ name }}, tu es en chasse</h1>
+
+  {% if accusation %}
+  <section class="card card-alert">
+    <h2>{{ accusation.killer }} déclare t'avoir tué</h2>
+    <p>Mission accomplie&nbsp;: <strong>{{ accusation.mission }}</strong></p>
+    {% if accusation.status == "contested" %}
+      <p class="hint">Tu as contesté. Réglez ça de vive voix ou demandez à l'organisateur.</p>
+      {{ action("/kill/confirm", "Finalement oui, je suis mort", {"kill_id": accusation.id}) }}
+    {% else %}
+      {{ action("/kill/confirm", "Oui, je suis mort", {"kill_id": accusation.id}) }}
+      {{ action("/kill/contest", "Je conteste", {"kill_id": accusation.id}, "ghost") }}
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {# Masqué par défaut ; app.js le referme après 10 s ou si la page passe en arrière-plan. #}
+  <details class="secret" id="secret-{{ target_id }}" data-secret>
+    <summary>
+      <span class="curtain">
+        <span class="curtain-label">Révéler</span>
+        <span class="curtain-hint">Ta cible et ta mission</span>
+      </span>
+      <span class="curtain-close">Masquer</span>
+    </summary>
+    <div class="secret-body">
+      <h2>Ta cible</h2>
+      <p class="target">{{ target }}</p>
+      <h2>Ta mission</h2>
+      <p class="mission">{{ mission }}</p>
+      <div class="countdown"></div>
+    </div>
+  </details>
+
+  {% if declared %}
+  <section class="card">
+    {% if declared.status == "contested" %}
+      <h2>Meurtre contesté</h2>
+      <p>Ta cible conteste. Réglez ça de vive voix ou demandez à l'organisateur.</p>
+    {% else %}
+      <h2>En attente de confirmation</h2>
+      <p>Ta cible doit reconnaître sa mort sur son téléphone.</p>
+    {% endif %}
+    {{ action("/kill/cancel", "Annuler ma déclaration", {"kill_id": declared.id}, "ghost") }}
+  </section>
+  {% else %}
+  {{ confirm("declare-" ~ target_id, "J'ai tué ma cible",
+             "Mission accomplie, sans discussion possible ? Ta cible devra confirmer.",
+             "/kill/declare", "Oui, c'est fait", {"target_id": target_id}, "gold") }}
+  {% endif %}
+
+{% elif screen == "dead" %}
+  <h1 class="title">Tu es mort</h1>
+  <p class="lead"><strong>{{ killer }}</strong> t'a eu à {{ time|clock }}, {{ name }}.</p>
+  <section class="card">
+    <h2>Sa mission</h2>
+    <p class="mission">{{ mission }}</p>
+  </section>
+  <p>Les morts ne parlent pas&nbsp;: ne révèle rien aux vivants, ni ton assassin, ni ta cible, ni ta mission.</p>
+
 {% elif screen == "removed" %}
   <h1 class="title">Killer</h1>
   <p class="lead">{{ name }}, tu as quitté la partie. Personne ne te cherche plus.</p>

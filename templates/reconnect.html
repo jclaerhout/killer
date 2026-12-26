@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body_class %}player{% endblock %}
+{% block body %}
+<main id="screen">
+  <h1 class="title">Killer</h1>
+  <p class="lead">Reprendre la partie de <strong>{{ name }}</strong> sur ce téléphone&nbsp;?</p>
+  <p class="hint">L'ancien téléphone sera déconnecté, et ce lien ne servira plus.</p>
+  <form method="post" action="{{ url }}"><button class="btn btn-primary">Oui, c'est moi</button></form>
+</main>
+{% endblock %}

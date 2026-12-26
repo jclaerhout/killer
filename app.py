@@ -221,6 +221,42 @@ def join():
     return response if message else set_session_token(response, token)
 
 
+@bp.post("/kill/declare")
+def declare_kill():
+    return player_action(lambda me: engine.declare_kill(db(), me, form_id("target_id")))
+
+
+@bp.post("/kill/cancel")
+def cancel_kill():
+    return player_action(lambda me: engine.cancel_kill(db(), form_id("kill_id"), me))
+
+
+@bp.post("/kill/confirm")
+def confirm_kill():
+    return player_action(lambda me: engine.confirm_kill(db(), form_id("kill_id"), me))
+
+
+@bp.post("/kill/contest")
+def contest_kill():
+    return player_action(lambda me: engine.contest_kill(db(), form_id("kill_id"), me))
+
+
+@bp.route("/r/<token>", methods=["GET", "POST"])
+def reconnect(token):
+    """Le GET ne consomme rien : l'aperçu d'un lien dans une messagerie ne doit pas le griller."""
+    if request.method == "GET":
+        name = engine.reconnect_name(db(), token)
+        if name is None:
+            return message_page("Ce lien a déjà servi ou n'est plus valable."), 410
+        return render_template("reconnect.html", name=name, url=request.path)
+    try:
+        session_token = engine.use_reconnect(db(), token)
+    except GameError as error:
+        return message_page(str(error)), 410
+    current_app.logger.info("%s : ok", request.endpoint)
+    return set_session_token(redirect("/", 303), session_token)
+
+
 # --- Hub ------------------------------------------------------------------------------
 
 

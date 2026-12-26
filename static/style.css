@@ -146,6 +146,51 @@ input[type="text"], input[type="password"] {
 
 .count { font: 400 2rem/1.1 var(--poster); color: var(--gold); }
 
+.greeting { font: 400 1.75rem/1.15 var(--poster); padding-right: 4rem; }
+
+.card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--velvet);
+}
+.card-alert { border: 2px solid var(--gold); }
+.mission { font-size: 1.25rem; line-height: 1.4; }
+
+/* Le rideau : fermé par défaut, il cache la cible et la mission. */
+.secret { border: 1px solid var(--line); border-radius: 0.4rem; overflow: hidden; background: var(--velvet); }
+.secret summary { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.curtain {
+  display: grid;
+  place-content: center;
+  gap: 0.35rem;
+  min-height: 13rem;
+  text-align: center;
+  text-shadow: 0 1px 6px var(--night);
+  background: repeating-linear-gradient(90deg, #4c1426 0, #7a1f3a 0.9rem, #5b182c 1.5rem, #3d0f1e 2.2rem, #4c1426 2.4rem);
+}
+.curtain-label { font: 400 2.25rem/1 var(--poster); color: var(--gold); }
+.curtain-hint { color: var(--cream); }
+.curtain-close {
+  display: none;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+}
+.secret[open] .curtain { display: none; }
+.secret[open] .curtain-close { display: flex; }
+.secret-body { display: grid; gap: 0.25rem; padding: 1rem 1.25rem 1.25rem; }
+.secret-body h2 { font: 400 1rem/1.4 var(--text); color: var(--rose); }
+.secret-body .target { margin-bottom: 0.75rem; font: 400 2.5rem/1.1 var(--poster); color: var(--gold); }
+.countdown { height: 4px; margin-top: 1rem; border-radius: 2px; background: var(--gold); transform-origin: left; }
+.secret[open] .countdown { animation: countdown 10s linear forwards; }
+@keyframes countdown { to { transform: scaleX(0); } }
+
 /* --- Hub : lisible à trois mètres ---------------------------------------------- */
 
 .hub { font-size: clamp(16px, 2.6vmin, 30px); }
