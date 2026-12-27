@@ -50,7 +50,7 @@ Les missions sont dans `missions.txt`, une par ligne, relues à chaque démarrag
 
 ## Déroulé d'une partie
 
-1. **Lobby.** Ouvre `/hub` sur l'iPad. Chacun scanne le QR code et entre son prénom. Toi aussi.
+1. **Lobby.** Ouvre `/hub` sur l'iPad. Chacun scanne le QR code, entre son prénom, puis prend une photo ou en choisit une. Toi aussi.
 2. **Démarrage.** Dans `/admin`, « Démarrer la partie ». Plus personne ne peut s'inscrire ensuite.
 3. **Chasse.** Chacun révèle sa cible et sa mission, qui se remasquent après 10 secondes. Mission accomplie : « J'ai tué ma cible ».
 4. **Confirmation.** La victime confirme sur son téléphone. Le tueur hérite alors de sa cible et de sa mission. Si elle conteste, réglez-le de vive voix, ou tranche dans l'admin : tu n'y verras que le nom de la victime.
@@ -103,7 +103,7 @@ Vérifie qu'il est sur le même Wi-Fi, sans VPN, et que l'adresse commence par `
 | `app.py` | Les routes, les cookies, le polling |
 | `config.py` | `.env`, clé secrète, détection de l'IP |
 | `templates/_*.html` | Les fragments rechargés toutes les 3 secondes |
-| `static/app.js` | Masquage des secrets, confort du polling, bandeau de reconnexion |
+| `static/app.js` | Masquage des secrets, recadrage et envoi des photos, confort du polling, bandeau de reconnexion |
 
 Les tests durent environ 20 secondes :
 
@@ -123,4 +123,6 @@ Les points que le cahier des charges laissait ouverts :
 - **Code PIN :** 5 essais ratés par adresse IP toutes les 5 minutes, pour qu'un invité ne puisse pas bloquer l'organisateur.
 - **Après chaque changement d'écran**, les appuis sont ignorés pendant 0,6 seconde, pour ne pas valider sa mort parce qu'un bouton vient d'arriver sous le doigt.
 - **Heures affichées :** celle de la confirmation sur le hub, celle de la déclaration dans l'admin.
+- **Photos de profil :** facultatives, l'initiale du prénom les remplace. Elles sont recadrées en carré par le téléphone, ce qui efface aussi leurs données GPS, puis rangées dans la base. On peut en changer en cours de partie. Elles suivent le joueur dans « Rejouer avec les mêmes joueurs » et disparaissent avec lui.
+- **Appareil photo :** en `http://`, un navigateur interdit la caméra aux pages web. Le bouton ouvre donc l'appareil photo du téléphone.
 - **Police :** Abril Fatface, licence libre OFL, servie localement.

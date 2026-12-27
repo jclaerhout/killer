@@ -50,6 +50,84 @@
     setTimeout(() => screen.classList.remove("settling"), SETTLE);
   });
 
+  // --- Photo de profil ------------------------------------------------------------------------
+  // En http:// le navigateur interdit la caméra aux pages web : on passe par l'appareil photo
+  // du téléphone. L'image est recadrée ici, ce qui l'allège et efface aussi ses données GPS.
+  const PHOTO_SIZE = 512;
+  const PHOTO_TIMEOUT = 20000;
+  const photoStatus = document.getElementById("photo-status");
+  let statusTimer;
+  const tell = (text, duration) => {
+    clearTimeout(statusTimer);
+    photoStatus.textContent = text;
+    photoStatus.hidden = !text;
+    if (duration) statusTimer = setTimeout(() => tell(""), duration);
+  };
+
+  const squareJpeg = async (file) => {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = url;
+      });
+      const side = Math.min(image.naturalWidth, image.naturalHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = PHOTO_SIZE;
+      canvas.getContext("2d").drawImage(
+        image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side,
+        0, 0, PHOTO_SIZE, PHOTO_SIZE);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+      if (!blob) throw new Error("image vide");
+      return blob;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  const sendPhoto = async (file) => {
+    tell("Envoi de ta photo…");
+    let jpeg;
+    try {
+      jpeg = await squareJpeg(file);
+    } catch {
+      return tell("Impossible de lire cette photo. Essaie avec une autre.", 6000);
+    }
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), PHOTO_TIMEOUT);
+    try {
+      const response = await fetch("/photo", {
+        method: "POST", body: jpeg, headers: { "Content-Type": "image/jpeg" }, signal: abort.signal,
+      });
+      if (!response.ok) {
+        const refusal = response.status < 500 && await response.text();
+        return tell(refusal || "Petit souci technique. Réessaie.", 6000);
+      }
+    } catch {
+      return tell("La photo n'est pas partie. Vérifie le Wi-Fi et réessaie.", 6000);
+    } finally {
+      clearTimeout(timer);
+    }
+    const panel = document.getElementById("my-photo");
+    if (panel) panel.open = false;
+    tell("Photo enregistrée.", 2500);
+    refresh();
+  };
+
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-photo]");
+    if (button) document.getElementById(button.dataset.photo).click();
+  });
+  for (const input of all('input[type="file"]')) {
+    input.addEventListener("change", () => {
+      const [file] = input.files;
+      input.value = "";  // pour pouvoir rechoisir la même photo
+      if (file) sendPhoto(file);
+    });
+  }
+
   // --- Coupure réseau : le polling continue, on prévient seulement -----------------------------
   const banner = document.getElementById("offline");
   for (const name of ["htmx:sendError", "htmx:timeout", "htmx:responseError"]) {

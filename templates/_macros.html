@@ -21,3 +21,21 @@
 {% endmacro %}
 
 {% macro plural(count, one, many) %}{{ count }} {{ one if count < 2 else many }}{% endmacro %}
+
+{# La photo d'un joueur, ou son initiale. À importer « with context » : photos vient de la vue.
+   alt vide, car le prénom est toujours écrit à côté. #}
+{% macro avatar(name, size="") %}
+{%- if photos and name in photos -%}
+<img class="avatar {{ size }}" src="/photo/{{ photos[name] }}" alt="" decoding="sync">
+{%- else -%}
+<span class="avatar {{ size }}" aria-hidden="true">{{ name[0]|upper }}</span>
+{%- endif -%}
+{% endmacro %}
+
+{% macro person(name) %}<span class="person">{{ avatar(name) }}<span>{{ name }}</span></span>{% endmacro %}
+
+{# Les champs de fichier eux-mêmes sont dans page.html, hors d'atteinte du polling. #}
+{% macro photo_buttons() %}
+<button type="button" class="btn btn-primary" data-photo="photo-camera">Prendre une photo</button>
+<button type="button" class="btn btn-ghost" data-photo="photo-library">Choisir une photo existante</button>
+{% endmacro %}

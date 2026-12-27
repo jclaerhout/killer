@@ -1,4 +1,4 @@
-{% from "_macros.html" import action, confirm, plural %}
+{% from "_macros.html" import action, avatar, confirm, person, photo_buttons, plural with context %}
 {% if screen == "join" %}
   <h1 class="title">Killer</h1>
   <p class="lead">Ce soir, quelqu'un aura ton nom sur sa liste. Autant lui donner le bon.</p>
@@ -16,16 +16,22 @@
 
 {% elif screen == "lobby" %}
   <h1 class="title">Killer</h1>
+  {{ avatar(name, "avatar-xl") }}
   <p class="lead">Tu es inscrit, <strong>{{ name }}</strong>.</p>
+  <section class="card">
+    <h2>{{ "Ta photo est prête" if name in photos else "Montre ton visage" }}</h2>
+    <p class="hint">Elle s'affichera sur l'écran commun, et chez la personne qui te traquera.</p>
+    {{ photo_buttons() }}
+  </section>
   <p class="count">{{ plural(count, "joueur présent", "joueurs présents") }}</p>
   <p class="hint">Garde ton téléphone sur toi. Ta cible et ta mission arriveront ici, sur cette page, dès le coup d'envoi.</p>
 
 {% elif screen == "playing" %}
-  <h1 class="greeting">{{ name }}, tu es en chasse</h1>
+  <h1 class="greeting with-avatar">{{ avatar(name) }}<span>{{ name }}, tu es en chasse</span></h1>
 
   {% if accusation %}
   <section class="card card-alert">
-    <h2>{{ accusation.killer }} déclare t'avoir tué</h2>
+    <h2 class="with-avatar">{{ avatar(accusation.killer) }}<span>{{ accusation.killer }} déclare t'avoir tué</span></h2>
     <p>Mission accomplie&nbsp;: <strong>{{ accusation.mission|french }}</strong></p>
     {% if accusation.status == "contested" %}
       <p class="hint">Tu as contesté. Réglez ça de vive voix ou demandez à l'organisateur.</p>
@@ -48,6 +54,7 @@
     </summary>
     <div class="secret-body">
       <h2>Ta cible</h2>
+      {{ avatar(target, "avatar-xl") }}
       <p class="target">{{ target }}</p>
       <h2>Ta mission</h2>
       <p class="mission">{{ mission|french }}</p>
@@ -72,9 +79,18 @@
              "/kill/declare", "Oui, c'est fait", {"target_id": target_id}, "gold") }}
   {% endif %}
 
+  <details class="confirm" id="my-photo">
+    <summary class="btn btn-ghost">{{ "Changer ma photo" if name in photos else "Ajouter ma photo" }}</summary>
+    <div class="confirm-box">
+      {{ photo_buttons() }}
+      <button type="button" class="btn btn-ghost" data-close>Non, revenir</button>
+    </div>
+  </details>
+
 {% elif screen == "dead" %}
   <h1 class="title">Tu es mort</h1>
-  <p class="lead"><strong>{{ killer }}</strong> t'a eu à {{ time|clock }}, {{ name }}.</p>
+  {{ avatar(killer, "avatar-xl") }}
+  <p class="lead"><strong>{{ killer }}</strong> t'a eu à {{ time|clock }}, {{ person(name) }}.</p>
   <section class="card">
     <h2>Sa mission</h2>
     <p class="mission">{{ mission|french }}</p>
@@ -83,6 +99,7 @@
 
 {% elif screen == "removed" %}
   <h1 class="title">Killer</h1>
+  {{ avatar(name, "avatar-xl") }}
   <p class="lead">{{ name }}, tu as quitté la partie. Personne ne te cherche plus.</p>
 
 {% elif screen == "finished" %}

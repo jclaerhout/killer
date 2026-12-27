@@ -12,6 +12,7 @@ from flask import (
     Blueprint, Flask, current_app, g, make_response, redirect, render_template, request, session,
 )
 from markupsafe import Markup
+from werkzeug.exceptions import RequestEntityTooLarge
 
 import config as configuration
 import engine
@@ -78,11 +79,12 @@ def close_db(_error):
 
 
 def set_headers(response):
-    if request.endpoint != "static":
-        response.headers["Cache-Control"] = "no-store"
+    # Les fichiers statiques et les photos fixent leur propre règle de cache.
+    response.headers.setdefault("Cache-Control", "no-store")
     # Le navigateur lui-même refuse tout ce qui viendrait d'ailleurs que de ce serveur.
+    # blob: sert à lire la photo choisie sur le téléphone, avant de la recadrer.
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+        "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
     )
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -191,7 +193,7 @@ def set_session_token(response, token):
     return response
 
 
-def player_action(action):
+def run_as_player(action):
     """action reçoit l'identifiant du joueur, tiré de son cookie et de rien d'autre."""
 
     def with_player():
@@ -200,7 +202,11 @@ def player_action(action):
             raise GameError("Tu n'es plus connecté à la partie sur ce téléphone.")
         action(me)
 
-    message = run_action(with_player)
+    return run_action(with_player)
+
+
+def player_action(action):
+    message = run_as_player(action)
     return after_action("player", engine.player_view(db(), session_token()), message)
 
 
@@ -249,6 +255,29 @@ def contest_kill():
     return player_action(lambda me: engine.contest_kill(db(), form_id("kill_id"), me))
 
 
+@bp.post("/photo")
+def set_photo():
+    """Appelée par app.js, qui envoie le JPEG brut et affiche le texte en cas de refus."""
+    request.max_content_length = engine.PHOTO_MAX
+    try:
+        jpeg = request.get_data()
+    except RequestEntityTooLarge:
+        return "Cette photo est trop lourde.", 413, {"Content-Type": "text/plain; charset=utf-8"}
+    message = run_as_player(lambda me: engine.set_photo(db(), me, jpeg))
+    if message:
+        return message, 400, {"Content-Type": "text/plain; charset=utf-8"}
+    return "", 204
+
+
+@bp.get("/photo/<token>")
+def photo(token):
+    jpeg = engine.photo(db(), token)
+    if jpeg is None:
+        return "", 404
+    return jpeg, {"Content-Type": "image/jpeg",
+                  "Cache-Control": "private, max-age=31536000, immutable"}
+
+
 @bp.route("/r/<token>", methods=["GET", "POST"])
 def reconnect(token):
     """Le GET ne consomme rien : l'aperçu d'un lien dans une messagerie ne doit pas le griller."""
@@ -256,7 +285,9 @@ def reconnect(token):
         name = engine.reconnect_name(db(), token)
         if name is None:
             return message_page("Ce lien a déjà servi ou n'est plus valable."), 410
-        return render_template("reconnect.html", name=name, url=request.path)
+        return render_template(
+            "reconnect.html", name=name, url=request.path, photos=engine.photos_of(db(), [name])
+        )
     try:
         session_token = engine.use_reconnect(db(), token)
     except GameError as error:

@@ -1,4 +1,4 @@
-{% from "_macros.html" import plural %}
+{% from "_macros.html" import avatar, person, plural with context %}
 {% if status == "lobby" %}
 <div class="hub-lobby">
   <header>
@@ -11,8 +11,8 @@
   </div>
   <section class="hub-players">
     <h2>{{ plural(total, "joueur inscrit", "joueurs inscrits") }}</h2>
-    <ul class="names {{ 'dense' if alive|join|length > 90 }}">
-      {% for player in alive %}<li data-key="{{ player }}">{{ player }}</li>{% endfor %}
+    <ul class="faces {{ 'dense' if alive|length > 8 }}">
+      {% for player in alive %}<li data-key="{{ player }}">{{ person(player) }}</li>{% endfor %}
     </ul>
   </section>
 </div>
@@ -25,14 +25,14 @@
   </header>
   <section class="hub-players">
     <h2>Vivants</h2>
-    <ul class="names {{ 'dense' if alive|join|length > 90 }}">
-      {% for player in alive %}<li>{{ player }}</li>{% endfor %}
+    <ul class="faces {{ 'dense' if alive|length > 8 or (total > 12 and alive|length > 4) }}">
+      {% for player in alive %}<li>{{ person(player) }}</li>{% endfor %}
     </ul>
     {% if out %}
     <h2>Hors jeu</h2>
-    <ul class="names names-out">
+    <ul class="names names-out {{ 'dense' if out|length > 6 }}">
       {% for player in out %}
-      <li>{% if player.status == "dead" %}<s>{{ player.name }}</s>{% else %}{{ player.name }} <small>(a quitté la partie)</small>{% endif %}</li>
+      <li>{% if player.status == "dead" %}<s>{{ person(player.name) }}</s>{% else %}{{ person(player.name) }} <small>(a quitté la partie)</small>{% endif %}</li>
       {% endfor %}
     </ul>
     {% endif %}
@@ -44,6 +44,7 @@
       {% for death in feed %}
       <li data-key="mort-{{ death.victim }}">
         <time>{{ death.time|clock }}</time>
+        {{ avatar(death.victim) }}
         <div><strong>{{ death.victim }}</strong><p>{{ death.mission|french }}</p></div>
       </li>
       {% endfor %}

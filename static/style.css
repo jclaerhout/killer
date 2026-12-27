@@ -80,6 +80,42 @@ h2 { font: 400 1.5rem/1.2 var(--poster); }
   background: var(--fold);
 }
 
+.toast {
+  position: fixed;
+  z-index: 8;
+  inset: auto 1rem calc(env(safe-area-inset-bottom) + 1rem);
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--gold);
+  border-radius: 0.4rem;
+  background: var(--fold);
+  text-align: center;
+}
+
+/* --- Photos de profil ------------------------------------------------------- */
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--fold);
+  color: var(--gold);
+  font-family: var(--poster);
+  font-weight: 400;
+  line-height: 1;
+  object-fit: cover;
+  vertical-align: middle;
+}
+.avatar-xl { justify-self: start; width: 9rem; height: 9rem; border-width: 3px; font-size: 4rem; }
+.person { display: inline-flex; align-items: center; gap: 0.4em; vertical-align: middle; }
+.with-avatar { display: flex; align-items: center; gap: 0.5em; }
+.names-out .avatar, .dead .avatar, .removed .avatar { border-color: var(--line); filter: grayscale(1); }
+
 /* Juste après un changement d'écran, les appuis sont ignorés (voir app.js). */
 .settling { pointer-events: none; }
 
@@ -215,7 +251,7 @@ a { color: var(--gold); }
 }
 .roster details[id^="manage"] > summary::after { content: "+"; margin-left: auto; color: var(--gold); font-size: 1.5rem; }
 .roster details[id^="manage"][open] > summary::after { content: "\2212"; }
-.roster .dead > span, .roster .removed > span { color: var(--rose); text-decoration: line-through; }
+.roster .dead > .name, .roster .removed > .name { color: var(--rose); text-decoration: line-through; }
 
 /* --- Hub : lisible à trois mètres ---------------------------------------------- */
 
@@ -237,7 +273,19 @@ a { color: var(--gold); }
 .names + h2 { margin-top: 0.5em; }
 .names small { font-family: var(--text); font-size: 0.5em; }
 .names.dense { font-size: 1.6em; }
+/* Les joueurs en jeu : un grand portrait, le prénom dessous. */
+.faces { --face: 4.6em; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6em, 1fr)); gap: 0.6em 0.2em; }
+.faces.dense { --face: 3.2em; grid-template-columns: repeat(auto-fill, minmax(4.6em, 1fr)); }
+.faces .person { display: grid; justify-items: center; gap: 0.25em; font: 400 1em/1.1 var(--poster); text-align: center; }
+.faces .person > span:last-child { font-size: 1.2em; }
+.faces.dense .person > span:last-child { font-size: 1.05em; }
+.faces .avatar { width: var(--face); height: var(--face); }
+.faces span.avatar { width: calc(var(--face) / 2); height: calc(var(--face) / 2); font-size: 2em; }
+.faces + h2 { margin-top: 0.5em; }
+/* Le trait de <s> ne traverse pas une boîte flex : il faut le remettre sur le prénom. */
+s .person > span:last-child { text-decoration: line-through; }
 .names-out { font-size: 1.35em; color: var(--rose); }
+.names-out.dense { gap: 0.15em 0.7em; font-size: 1.05em; }
 .is-new { animation: arrive 1.2s ease-out; }
 @keyframes arrive { from { color: var(--gold); opacity: 0; transform: translateY(0.4em); } }
 
@@ -269,6 +317,8 @@ a { color: var(--gold); }
 .feed { display: grid; gap: 0.9em; }
 .feed li { display: grid; grid-template-columns: auto 1fr; gap: 0.9em; }
 .feed time { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hub-feed .feed li { grid-template-columns: auto auto 1fr; }
+.hub-feed .avatar { width: 2.4em; height: 2.4em; }
 .feed p { color: var(--rose); }
 .hub-feed .feed { margin-top: 0.6em; font-size: 1.25em; line-height: 1.3; }
 .hub-feed .feed strong { font: 400 1.4em/1 var(--poster); }
@@ -295,6 +345,7 @@ a { color: var(--gold); }
 
 .ranking ol { margin-top: 0.5em; }
 .ranking li { display: flex; gap: 0.8em; padding: 0.35em 0; border-bottom: 1px solid var(--line); }
+.ranking li { align-items: center; }
 .ranking .rank { min-width: 1.4em; color: var(--rose); font-variant-numeric: tabular-nums; }
 .ranking .score { margin-left: auto; color: var(--gold); font-weight: 700; }
 .ranking .alive .who { font-weight: 700; }
@@ -310,6 +361,10 @@ a { color: var(--gold); }
 @media (orientation: landscape) {
   .hub .results { grid-template: auto 1fr / 1fr 1fr; }
   .hub .podium { grid-column: 1 / -1; }
+}
+
+@media (orientation: portrait) {
+  .hub .winner .person { display: inline-grid; justify-items: start; gap: 0.1em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

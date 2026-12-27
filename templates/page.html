@@ -8,4 +8,12 @@
   {% endif %}
 {% endblock %}
 {% block body_class %}{{ name }}{% endblock %}
-{% block body %}{{ screen }}{% endblock %}
+{% block body %}
+{{ screen }}
+{% if name == "player" %}
+{# Hors de #screen : le polling ne doit pas les remplacer pendant que l'appareil photo est ouvert. #}
+<input id="photo-camera" type="file" accept="image/*" capture="user" hidden>
+<input id="photo-library" type="file" accept="image/*" hidden>
+<p id="photo-status" class="toast" role="status" hidden></p>
+{% endif %}
+{% endblock %}

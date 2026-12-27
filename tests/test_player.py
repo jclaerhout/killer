@@ -148,7 +148,8 @@ def test_full_game_of_twelve_over_http(party):
     assert game_status(party.conn) == "finished"
     survivor = next(p["name"] for p in players(party.conn).values() if p["status"] == "alive")
     for html in (party.see_hub(), *(party.see(name) for name in names)):
-        assert "Dernier survivant" in html and f'<p class="winner">{survivor}</p>' in html
+        winner = html.partition('<p class="winner">')[2].partition("</p>")[0]
+        assert "Dernier survivant" in html and f"<span>{survivor}</span>" in winner
         assert html.count(" a tué <strong>") == 11
 
 

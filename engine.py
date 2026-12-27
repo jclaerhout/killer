@@ -18,6 +18,7 @@ from random import SystemRandom
 
 MIN_PLAYERS = 3
 NAME_MAX = 20
+PHOTO_MAX = 300 * 1024  # octets ; app.js envoie un carré de 512 px, bien plus léger
 OPEN = "('pending', 'contested')"  # statuts d'un meurtre encore ouvert
 
 SCHEMA = """
@@ -69,6 +70,14 @@ CREATE TABLE IF NOT EXISTS snapshots (
     label      TEXT NOT NULL,
     kill_id    INTEGER REFERENCES kills (id),
     state      TEXT NOT NULL
+);
+
+-- À part de players, pour ne pas charger les images à chaque lecture d'un joueur.
+-- Le jeton change avec la photo : son adresse peut rester en cache indéfiniment.
+CREATE TABLE IF NOT EXISTS photos (
+    player_id INTEGER PRIMARY KEY REFERENCES players (id) ON DELETE CASCADE,
+    token     TEXT NOT NULL UNIQUE,
+    jpeg      BLOB NOT NULL
 );
 """
 
@@ -222,7 +231,7 @@ def _finish(conn, reason):
     )
 
 
-def _snapshot(conn, label, kill_id=None):
+def _snapshot(conn, label, kill_id=None, player_id=None):
     """Photographie l'état juste avant un événement, pour pouvoir l'annuler.
 
     Les jetons de session n'en font pas partie : annuler un meurtre ne doit pas
@@ -230,7 +239,7 @@ def _snapshot(conn, label, kill_id=None):
     """
     game = conn.execute("SELECT status, started_at, ended_at, end_reason FROM game").fetchone()
     players = conn.execute("SELECT id, status, target_id, mission_id FROM players")
-    state = {"game": dict(game), "players": [dict(p) for p in players]}
+    state = {"game": dict(game), "players": [dict(p) for p in players], "about": player_id}
     conn.execute(
         "INSERT INTO snapshots (created_at, label, kill_id, state) VALUES (?, ?, ?, ?)",
         (time.time(), label, kill_id, json.dumps(state)),
@@ -276,6 +285,32 @@ def join(conn, raw_name):
 def player_id_from_session(conn, token):
     row = conn.execute("SELECT id FROM players WHERE session_token = ?", (token,)).fetchone()
     return row["id"] if row else None
+
+
+def set_photo(conn, player_id, jpeg):
+    """Enregistre ou remplace la photo d'un joueur, déjà recadrée par son téléphone."""
+    if len(jpeg) > PHOTO_MAX:
+        raise GameError("Cette photo est trop lourde.")
+    if not jpeg.startswith(b"\xff\xd8\xff"):
+        raise GameError("Ce fichier n'est pas une photo que je sais afficher.")
+    with transaction(conn):
+        conn.execute(
+            "INSERT OR REPLACE INTO photos (player_id, token, jpeg) VALUES (?, ?, ?)",
+            (player_id, secrets.token_urlsafe(16), jpeg),
+        )
+
+
+def photo(conn, token):
+    row = conn.execute("SELECT jpeg FROM photos WHERE token = ?", (token,)).fetchone()
+    return row["jpeg"] if row else None
+
+
+def photos_of(conn, names):
+    """{prénom: jeton de sa photo}, seulement pour les prénoms que l'écran affiche déjà."""
+    rows = conn.execute(
+        "SELECT p.name, f.token FROM photos f JOIN players p ON p.id = f.player_id"
+    )
+    return {row["name"]: row["token"] for row in rows if row["name"] in names}
 
 
 def kick_from_lobby(conn, player_id):
@@ -405,7 +440,7 @@ def confirm_kill(conn, kill_id, victim_id=None):
             raise GameError("Cette déclaration ne te concerne pas.")
         victim = _player(conn, kill["victim_id"])
 
-        _snapshot(conn, f"Élimination de {victim['name']}", kill_id)
+        _snapshot(conn, f"Élimination de {victim['name']}", kill_id, victim["id"])
         _close_kill(conn, kill_id, "confirmed")
         _cancel_open_kills(conn, victim["id"])  # la victime avait peut-être déclaré un meurtre
         _leave_loop(conn, victim["id"], "dead")
@@ -431,7 +466,7 @@ def remove_player(conn, player_id):
             "SELECT * FROM players WHERE target_id = ? AND status = 'alive'", (player_id,)
         ).fetchone()
 
-        _snapshot(conn, f"Retrait de {gone['name']}")
+        _snapshot(conn, f"Retrait de {gone['name']}", player_id=player_id)
         _cancel_open_kills(conn, player_id)
         _leave_loop(conn, player_id, "removed")
 
@@ -526,14 +561,17 @@ def player_view(conn, session_token):
         ).fetchone()
 
         if status == "finished":
-            return {"screen": "finished", "results": _results(conn)}
+            results = _results(conn)
+            return {"screen": "finished", "results": results, "photos": _result_photos(conn, results)}
         if me is None:
             return {"screen": "join" if status == "lobby" else "locked"}
         if status == "lobby":
             count = conn.execute("SELECT COUNT(*) FROM players").fetchone()[0]
-            return {"screen": "lobby", "name": me["name"], "count": count}
+            return {"screen": "lobby", "name": me["name"], "count": count,
+                    "photos": photos_of(conn, [me["name"]])}
         if me["status"] == "removed":
-            return {"screen": "removed", "name": me["name"]}
+            return {"screen": "removed", "name": me["name"],
+                    "photos": photos_of(conn, [me["name"]])}
         if me["status"] == "dead":
             death = conn.execute(
                 KILL_DETAILS + "WHERE k.victim_id = ? AND k.status = 'confirmed'", (me["id"],)
@@ -544,6 +582,7 @@ def player_view(conn, session_token):
                 "killer": death["killer"],
                 "mission": death["mission"],
                 "time": death["resolved_at"],
+                "photos": photos_of(conn, [me["name"], death["killer"]]),
             }
 
         target = _player(conn, me["target_id"])
@@ -556,8 +595,10 @@ def player_view(conn, session_token):
         against_me = conn.execute(
             KILL_DETAILS + f"WHERE k.victim_id = ? AND k.status IN {OPEN}", (me["id"],)
         ).fetchone()
+        shown = [me["name"], target["name"]] + ([against_me["killer"]] if against_me else [])
         return {
             "screen": "playing",
+            "photos": photos_of(conn, shown),
             "name": me["name"],
             "target_id": target["id"],
             "target": target["name"],
@@ -576,7 +617,8 @@ def hub_view(conn):
     with reading(conn):
         status = _status(conn)
         if status == "finished":
-            return {"status": status, "results": _results(conn)}
+            results = _results(conn)
+            return {"status": status, "results": results, "photos": _result_photos(conn, results)}
         players = _players_by_name(conn)
         deaths = conn.execute(
             KILL_DETAILS + "WHERE k.status = 'confirmed' ORDER BY k.resolved_at DESC, k.id DESC"
@@ -590,6 +632,7 @@ def hub_view(conn):
                 if p["status"] != "alive"
             ],
             "total": len(players),
+            "photos": photos_of(conn, [p["name"] for p in players]),
             "feed": [
                 {"time": d["resolved_at"], "victim": d["victim"], "mission": d["mission"]}
                 for d in deaths
@@ -604,21 +647,33 @@ def admin_view(conn):
             KILL_DETAILS + f"WHERE k.status IN {OPEN} ORDER BY k.declared_at, k.id"
         )
         last = conn.execute(
-            "SELECT id, label, created_at FROM snapshots ORDER BY id DESC LIMIT 1"
+            "SELECT id, label, created_at, state FROM snapshots ORDER BY id DESC LIMIT 1"
         ).fetchone()
+        undo = None
+        if last:
+            # Le joueur concerné, déjà nommé dans le label. Rien d'autre ne sort de state.
+            about = _player(conn, json.loads(last["state"]).get("about"))
+            undo = {key: last[key] for key in ("id", "label", "created_at")}
+            undo["name"] = about["name"] if about else None
+        players = _players_by_name(conn)
         return {
             "status": _status(conn),
             "players": [
                 {key: p[key] for key in ("id", "name", "status", "reconnect_token")}
-                for p in _players_by_name(conn)
+                for p in players
             ],
+            "photos": photos_of(conn, [p["name"] for p in players]),
             "open_kills": [
                 {"id": k["id"], "status": k["status"], "victim": k["victim"],
                  "time": k["declared_at"]}
                 for k in open_kills
             ],
-            "undo": dict(last) if last else None,
+            "undo": undo,
         }
+
+
+def _result_photos(conn, results):
+    return photos_of(conn, [p["name"] for p in results["ranking"]])
 
 
 def _results(conn):

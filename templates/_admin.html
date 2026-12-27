@@ -1,5 +1,5 @@
 {# L'organisateur joue aussi : rien ici ne doit permettre de deviner un tueur ou une cible. #}
-{% from "_macros.html" import action, confirm, plural %}
+{% from "_macros.html" import action, avatar, confirm, person, plural with context %}
 {% set alive = players|selectattr("status", "equalto", "alive")|list|length %}
 <header>
   <h1 class="title">Coulisses</h1>
@@ -22,7 +22,7 @@
   <h2>Meurtres à trancher</h2>
   {% for kill in open_kills %}
   <div class="card">
-    <p><strong>{{ kill.victim }}</strong> serait mort à {{ kill.time|clock }}.
+    <p><strong>{{ person(kill.victim) }}</strong> serait mort à {{ kill.time|clock }}.
       {{ "Contesté." if kill.status == "contested" else "Pas encore confirmé." }}</p>
     {{ confirm("validate-" ~ kill.id, "Valider d'office", "Confirmer la mort de " ~ kill.victim ~ " à sa place ?",
                "/admin/kill/confirm", "Oui, valider", {"kill_id": kill.id}) }}
@@ -38,7 +38,7 @@
 {% if undo %}
 <section class="stack">
   <h2>Dernier événement</h2>
-  <p>{{ undo.label }}, à {{ undo.created_at|clock }}.</p>
+  <p>{% if undo.name %}{{ avatar(undo.name) }} {% endif %}{{ undo.label }}, à {{ undo.created_at|clock }}.</p>
   {{ confirm("undo-" ~ undo.id, "Annuler cet événement",
              "Revenir juste avant ? Les meurtres en attente seront annulés aussi.",
              "/admin/undo", "Oui, revenir en arrière", {"snapshot_id": undo.id}) }}
@@ -52,7 +52,8 @@
     <li>
       <details id="manage-{{ player.id }}">
         <summary class="{{ player.status }}">
-          <span>{{ player.name }}</span>
+          {{ avatar(player.name) }}
+          <span class="name">{{ player.name }}</span>
           {% if status != "lobby" %}<small>{{ {"alive": "en vie", "dead": "mort", "removed": "parti"}[player.status] }}</small>{% endif %}
           {% if player.link %}<small>lien prêt</small>{% endif %}
         </summary>
