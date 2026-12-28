@@ -12,6 +12,7 @@ from flask import (
     Blueprint, Flask, current_app, g, make_response, redirect, render_template, request, session,
 )
 from markupsafe import Markup
+from segno.helpers import make_wifi_data
 from werkzeug.exceptions import RequestEntityTooLarge
 
 import config as configuration
@@ -103,8 +104,8 @@ def french(text):
     return text
 
 
-def qr_code(url):
-    svg = segno.make(url, error="m", micro=False).svg_inline(
+def qr_code(text):
+    svg = segno.make(text, error="m", micro=False).svg_inline(
         omitsize=True, border=4, dark="#1a0a10", light="#fff6ee"
     )
     return Markup(svg)
@@ -300,8 +301,14 @@ def reconnect(token):
 
 
 def hub_view():
-    url = current_app.config["KILLER"].base_url + "/"
-    return {**engine.hub_view(db()), "url": url, "qr": qr_code(url)}
+    config = current_app.config["KILLER"]
+    url = config.base_url + "/"
+    # Le texte que l'appareil photo d'un téléphone comprend comme « rejoindre ce Wi-Fi ».
+    join_wifi = make_wifi_data(
+        config.wifi_name, config.wifi_password or None, "WPA" if config.wifi_password else None
+    )
+    wifi = {"name": config.wifi_name, "password": config.wifi_password, "qr": qr_code(join_wifi)}
+    return {**engine.hub_view(db()), "url": url, "qr": qr_code(url), "wifi": wifi}
 
 
 @bp.get("/hub")

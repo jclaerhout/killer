@@ -3,9 +3,11 @@
 `python config.py` prépare tout ce qui manque et affiche les adresses (utilisé par run.sh).
 """
 
+import fcntl
 import os
 import secrets
 import socket
+import struct
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,16 +17,29 @@ import engine
 
 ROOT = Path(__file__).resolve().parent
 ENV_FILE = ROOT / ".env"
+WIFI_NAME = "Nouvel An 2027"
+SIOCGIFADDR = 0x8915  # demande au noyau Linux l'adresse IPv4 d'une interface
 
 
 @dataclass(frozen=True)
 class Config:
     admin_pin: str
     port: int
-    base_url: str
     data_dir: Path
     missions_file: Path
+    forced_url: str = ""  # BASE_URL ; vide, l'adresse est détectée
+    interface: str = ""  # INTERFACE ; vide, celle de la route par défaut
+    wifi_name: str = WIFI_NAME
+    wifi_password: str = ""
     test_mode: bool = False
+
+    @property
+    def base_url(self):
+        """Relue à chaque appel : si le DHCP change l'IP, les QR codes suivent sans relance."""
+        if self.forced_url:
+            return self.forced_url
+        ip = interface_ip(self.interface) or local_ip() or "127.0.0.1"
+        return f"http://{ip}:{self.port}"
 
     @property
     def db_path(self):
@@ -43,6 +58,18 @@ def read_env(path):
             if sep and not key.startswith("#"):
                 values[key.strip()] = value.strip().strip("\"'")
     return values
+
+
+def interface_ip(name):
+    """Adresse IPv4 actuelle d'une interface, ou None (absente, câble débranché, sans bail)."""
+    if not name:
+        return None
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            answer = fcntl.ioctl(s, SIOCGIFADDR, struct.pack("16s240x", name.encode()))
+        except OSError:
+            return None
+    return socket.inet_ntoa(answer[20:24])
 
 
 def local_ip():
@@ -71,18 +98,19 @@ def load():
     except ValueError:
         sys.exit("PORT doit être un nombre dans .env.")
 
-    base_url = env.get("BASE_URL", "").rstrip("/")
-    if not base_url:
-        base_url = f"http://{local_ip() or '127.0.0.1'}:{port}"
-    elif test_mode:  # même machine, mais jamais le port de la vraie partie
-        base_url = f"http://{urlsplit(base_url).hostname}:{port}"
+    forced_url = env.get("BASE_URL", "").rstrip("/")
+    if forced_url and test_mode:  # même machine, mais jamais le port de la vraie partie
+        forced_url = f"http://{urlsplit(forced_url).hostname}:{port}"
 
     return Config(
         admin_pin=pin,
         port=port,
-        base_url=base_url,
         data_dir=ROOT / ("data-test" if test_mode else "data"),
         missions_file=ROOT / ("scripts/missions-test.txt" if test_mode else "missions.txt"),
+        forced_url=forced_url,
+        interface=env.get("INTERFACE", ""),
+        wifi_name=env.get("WIFI_NAME") or WIFI_NAME,
+        wifi_password=env.get("WIFI_PASSWORD", ""),
         test_mode=test_mode,
     )
 
@@ -126,9 +154,12 @@ def main():
         print(f"  Code PIN de l'admin : {new_pin}  (généré, enregistré dans .env)")
     else:
         print("  Code PIN de l'admin : voir ADMIN_PIN dans .env")
+    if config.interface and not config.forced_url and not interface_ip(config.interface):
+        print(f"  ATTENTION : pas d'adresse sur {config.interface} (câble ?). Une autre interface")
+        print("  est utilisée en attendant ; les QR codes suivront dès que le câble sera actif.")
     if urlsplit(config.base_url).hostname == "127.0.0.1":
         print("  ATTENTION : aucun réseau détecté, les téléphones ne pourront pas se connecter.")
-    print("  Si l'adresse est fausse (Docker, VPN), fixe BASE_URL dans .env.")
+    print("  Si l'adresse est fausse (Docker, VPN), fixe INTERFACE ou BASE_URL dans .env.")
     print()
 
 

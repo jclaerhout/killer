@@ -1,17 +1,20 @@
-# ATTENTION, organisateur : si tu joues, ne lis pas la suite !
+# ----------------------------------------------------------------------------
+#  STOP ! Si tu joues, referme ce fichier : il contient toutes les missions.
+# ----------------------------------------------------------------------------
 #
-# Une mission par ligne. Les lignes vides et celles qui commencent par # sont ignorées.
-# Le fichier est relu à chaque démarrage de partie.
+# Une mission par ligne. Les lignes vides et celles qui commencent par # sont
+# ignorées. Le fichier est relu à chaque démarrage de partie.
 #
+# Règles pour en ajouter une :
+#   - elle commence par un personnage, puis « lui faire ... » ;
+#   - c'est la cible qui agit, jamais le tueur seul ;
+#   - elle marche avec n'importe quelle cible, dans une maison, un soir de
+#     réveillon, debout autour de tables hautes ;
+#   - la réussite ne se discute pas : un mot dit, un geste fait ;
+#   - rien de dangereux, d'humiliant, ni qui pousse à boire.
+#     On ne donne rien à manger au chien, on ne touche pas à la machine à fumée.
 #
-#
-#
-#
-#
-#
-#
-#
-#
+# Il en faut au moins autant que de joueurs.
 #
 #
 #
@@ -19,50 +22,28 @@
 #
 #
 
-# Faire dire
-Lui faire dire trois fois « waouh » dans la même conversation.
-Lui faire dire le mot « crocodile ».
-Lui faire dire « tu as raison » à quelqu'un d'autre que toi.
-Lui faire dire le mot « parapluie ».
-Lui faire compter à voix haute jusqu'à dix.
-Lui faire prononcer un mot dans une langue autre que le français et l'anglais.
-Lui faire citer le titre d'un dessin animé de son enfance.
-Lui faire dire « c'est pas moi ».
-Lui faire épeler un mot, lettre par lettre.
-Lui faire réciter au moins un vers d'un poème ou d'une fable.
-Lui faire chanter ou fredonner au moins cinq secondes d'une chanson.
-Lui faire imiter le cri d'un animal.
-
-# Faire un geste
-Lui faire lever les deux bras au-dessus de la tête.
-Lui faire fermer les yeux pendant au moins cinq secondes.
-Lui faire regarder sous un meuble.
-Lui faire te taper dans la main deux fois au cours de la soirée.
-Lui faire tenir en équilibre sur un pied pendant trois secondes.
-Lui faire applaudir quelqu'un.
-Lui faire toucher le bout de son propre nez.
-Lui faire faire un tour complet sur soi-même.
-Lui faire mimer un métier ou un film.
-Lui faire comparer la taille de sa main avec la tienne, paume contre paume.
-Lui faire dessiner un animal sur un bout de papier.
-Lui faire prendre une photo de toi avec son propre téléphone.
-
-# Faire toucher ou porter un objet
-Lui faire porter un chapeau, un bonnet ou une couronne.
-Lui faire porter tes lunettes, ton écharpe ou ta veste.
-Lui faire tenir ton verre pendant que tu refais ton lacet.
-Lui faire garder une petite cuillère en poche ou en main pendant une minute.
-Lui faire prendre un livre en main et en lire une phrase à voix haute.
-Lui faire plier une serviette en papier en forme de quelque chose.
-Lui faire tenir un coussin dans les bras.
-Lui faire ramasser un objet que tu as fait tomber.
-Lui faire accepter un objet emballé ou caché dans ta main, sans savoir ce que c'est.
-Lui faire déplacer une chaise pour toi.
-
-# Obtenir une réponse précise
-Lui faire dire quel jour de la semaine tombait son dernier anniversaire.
-Lui faire avouer une bêtise de quand il ou elle était enfant.
-Lui faire nommer trois capitales d'affilée.
-Lui faire dire quel superpouvoir il ou elle choisirait.
-Lui faire donner le prénom d'un ou d'une prof de son enfance.
-Lui faire répondre « non » à trois questions de suite.
+L'épicurien : lui faire dire « c'est bon » ou « c'est délicieux » les yeux fermés, en dégustant quelque chose.
+Le philosophe : lui faire dire « c'est vrai » ou « c'est tellement vrai » après une grande phrase très sérieuse de ta part.
+Le maître de cérémonie : lui faire lever son verre, quel qu'en soit le contenu, en l'honneur d'un aliment du buffet.
+Le détective : lui faire te demander « Tu vas où ? » ou « Où tu vas ? » quand tu t'éloignes du groupe.
+La star : lui faire prendre un selfie avec toi, avec son propre téléphone.
+Le supporter : lui faire applaudir quelque chose qui ne le mérite pas du tout.
+Le perroquet : lui faire répéter mot pour mot une phrase que tu viens de dire.
+Le grand romantique : lui faire dire « C'est la magie du Nouvel An ».
+Le lutin farceur : lui faire dire « Ho ho ho ! ».
+Le champion des checks : lui faire enchaîner un check de la main, puis un check du coude avec toi.
+Le comploteur : lui faire s'essuyer le visage ou se regarder dans un miroir pour une trace qui n'existe pas.
+Le météorologue : lui faire regarder par la fenêtre pour te dire le temps qu'il fait.
+La rock star : lui faire prendre une pose de star dans la fumée ou dans la lumière d'une lampe.
+Le chorégraphe : lui faire reproduire un pas de danse que tu viens de lui montrer.
+Le chanteur de charme : lui faire chanter à voix haute au moins une phrase d'une chanson.
+Le voyant : lui faire te montrer la paume de sa main pour que tu y lises son avenir en 2027.
+Le dresseur : lui faire demander au chien de s'asseoir ou de donner la patte.
+L'interprète canin : lui faire dire à voix haute ce que le chien est en train de penser.
+L'éclairagiste : lui faire donner son avis sur la couleur ou l'emplacement d'une lampe d'ambiance.
+Le maître du temps : lui faire compter à rebours à voix haute, de 5 à 0 au minimum, avant 23h55.
+Le paparazzi : lui faire prendre une photo du chien et te la montrer.
+Le magicien : lui faire choisir une carte, un chiffre ou un objet pour un tour de magie que tu rateras.
+Le fantôme : lui faire dire « Bouh ! » ou imiter un fantôme, avec ou sans fumée.
+Le chuchoteur : lui faire te répondre en chuchotant, alors que rien ne l'exige.
+Le marieur : lui faire faire un compliment au chien, à voix haute, en l'appelant par son nom.

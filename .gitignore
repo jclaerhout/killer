@@ -2,5 +2,7 @@
 .env
 data/
 data-test/
+# Contient le mot de passe du Wi-Fi
+static/wifi-qr.png
 __pycache__/
 .pytest_cache/

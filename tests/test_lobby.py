@@ -1,7 +1,10 @@
 """Inscription, sessions, hub et polling."""
 
 import re
+from dataclasses import replace
 
+import app as web
+import config as configuration
 import engine
 from app import create_app
 from helpers import MISSIONS, players
@@ -65,8 +68,56 @@ def test_strangers_are_told_the_game_started(party):
 def test_hub_lobby_shows_qr_url_and_sorted_names(party):
     party.join("Zoé", "élodie", "Bob")
     html = party.see_hub()
-    assert "<svg" in html and "http://killer.test:8000/" in html
+    assert "<svg" in html and "killer.test:8000" in html
     assert re.findall(r'data-key="([^"]+)"', html) == ["Bob", "élodie", "Zoé"]
+
+
+def test_hub_lobby_explains_how_to_join(party):
+    html = party.see_hub()
+    assert html.index("Connecte-toi au Wi-Fi") < html.index("Nouvel An 2027") < html.index("Entre dans la partie")
+    assert html.count("<svg") == 2
+
+
+def test_wifi_qr_holds_the_network_and_its_password(config, monkeypatch):
+    seen = []
+    monkeypatch.setattr(web, "qr_code", lambda text: seen.append(text) or "")
+    create_app(config).test_client().get("/hub")
+    create_app(replace(config, wifi_password="")).test_client().get("/hub")
+    assert "WIFI:T:WPA;S:Nouvel An 2027;P:motdepasse-wifi;;" in seen
+    assert "WIFI:S:Nouvel An 2027;;" in [re.sub("T:nopass;", "", text) for text in seen]
+
+
+def test_wifi_password_is_only_shown_in_the_lobby(party):
+    party.join("Ana", "Bob", "Cid")
+    assert "motdepasse-wifi" in party.see_hub()
+    engine.start_game(party.conn, MISSIONS)
+    assert "motdepasse-wifi" not in party.see_hub()
+
+
+def test_qr_follows_the_ip_of_the_chosen_interface(config, monkeypatch):
+    """Le DHCP peut donner une autre adresse en pleine soirée : le hub suit sans relance."""
+    ips = {"cable0": "192.168.1.62"}
+    monkeypatch.setattr(configuration, "interface_ip", ips.get)
+    monkeypatch.setattr(configuration, "local_ip", lambda: "192.168.1.60")
+    hub = create_app(replace(config, forced_url="", interface="cable0")).test_client()
+
+    first = hub.get("/hub").text
+    assert "192.168.1.62:8000" in first
+    known = fingerprint(first)
+    assert hub.get(f"/hub/poll?fp={known}").status_code == 204
+
+    ips["cable0"] = "192.168.1.99"
+    changed = hub.get(f"/hub/poll?fp={known}")
+    assert changed.status_code == 200 and "192.168.1.99:8000" in changed.text
+
+    del ips["cable0"]  # câble débranché : on se rabat sur la route par défaut
+    assert "192.168.1.60:8000" in hub.get("/hub").text
+
+
+def test_interface_ip_asks_the_system():
+    assert configuration.interface_ip("lo") == "127.0.0.1"
+    assert configuration.interface_ip("absente0") is None
+    assert configuration.interface_ip("") is None
 
 
 def test_polling_answers_204_until_something_changes(party):
