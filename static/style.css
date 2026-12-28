@@ -305,10 +305,39 @@ s .person > span:last-child { text-decoration: line-through; }
   mask-image: linear-gradient(#000 calc(100% - 2.5em), transparent);
 }
 
-.hub-qr { text-align: center; }
+/* Le lobby porte les instructions et jusqu'à 16 joueurs sans défiler : tout y est plus serré. */
+.hub-lobby .title { font-size: 3.6em; }
+.hub-lobby .faces { --face: 3.6em; }
+.hub-lobby .faces.dense { --face: 2.4em; grid-template-columns: repeat(auto-fill, minmax(4.6em, 1fr)); gap: 0.45em 0; }
+.hub-lobby .faces.dense .person > span:last-child { font-size: 0.85em; }
+/* Deux cartes jumelles : un QR code, et de quoi faire la même chose à la main. */
+.hub-lobby header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5em; }
+.hub-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; }
+.hub-steps > li {
+  display: grid;
+  grid-template: auto 1fr / 11.5em 1fr;
+  gap: 0.7em 1em;
+  align-items: center;
+  padding: 0.9em;
+  border-radius: 1em;
+  background: var(--velvet);
+}
+.hub-steps h2 { display: flex; text-align: left; grid-column: 1 / -1; align-items: center; gap: 0.5em; color: var(--cream); }
+.step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+}
+.hub .by-hand .hint { font-size: 1em; }
+.by-hand .wifi { margin-bottom: 0.35em; font: 400 1.8em/1.1 var(--poster); color: var(--gold); }
+.by-hand .code { font-weight: 700; }
 .qr { overflow: hidden; border-radius: 0.6em; }
 .qr svg { display: block; width: 100%; height: auto; }
-.hub-qr .url { margin-top: 0.4em; font-size: 1.35em; font-weight: 700; }
 
 .hub-count { display: flex; align-items: center; gap: 1em; }
 .hub-count .number { font: 400 8em/0.9 var(--poster); color: var(--gold); }
@@ -324,13 +353,13 @@ s .person > span:last-child { text-decoration: line-through; }
 .hub-feed .feed strong { font: 400 1.4em/1 var(--poster); }
 
 @media (orientation: landscape) {
-  .hub-lobby { grid-template-columns: 1fr 24em; }
-  .hub-lobby .hub-qr { grid-area: 1 / 2 / span 2; }
   .hub-running { grid-template: auto 1fr / 1.15fr 1fr; }
   .hub-running .hub-feed { grid-area: 1 / 2 / span 2; }
 }
 @media (orientation: portrait) {
-  .hub-lobby .qr { width: 24em; margin: 0 auto; }
+  /* Côte à côte aussi, mais le texte passe sous le QR code. */
+  .hub-steps > li { grid-template: auto auto 1fr / 1fr; align-items: start; text-align: center; }
+  .hub-steps .qr { width: 13em; justify-self: center; }
 }
 
 /* --- Résultats, sur le hub et sur les téléphones ----------------------------------- */

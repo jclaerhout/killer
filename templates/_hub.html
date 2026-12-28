@@ -3,12 +3,28 @@
 <div class="hub-lobby">
   <header>
     <h1 class="title">Killer</h1>
-    <p class="lead">Scanne, inscris-toi, et ne fais plus confiance à personne.</p>
+    <p class="lead">Ne fais confiance à personne.</p>
   </header>
-  <div class="hub-qr">
-    <div class="qr">{{ qr }}</div>
-    <p class="url">{{ url }}</p>
-  </div>
+  <ol class="hub-steps">
+    <li>
+      <h2><span class="step">1</span> Connecte-toi au Wi-Fi</h2>
+      <div class="qr">{{ wifi.qr }}</div>
+      <div class="by-hand">
+        <p class="hint">Scanne, ou choisis&nbsp;:</p>
+        <p class="wifi">{{ wifi.name }}</p>
+        {% if wifi.password %}<p class="hint">Mot de passe&nbsp;:</p>
+        <p class="code">{{ wifi.password }}</p>{% endif %}
+      </div>
+    </li>
+    <li>
+      <h2><span class="step">2</span> Entre dans la partie</h2>
+      <div class="qr">{{ qr }}</div>
+      <div class="by-hand">
+        <p class="hint">Scanne, ou ouvre dans ton navigateur&nbsp;:</p>
+        <p class="code">{{ url[:-1]|replace("//", "//<wbr>"|safe) }}</p>
+      </div>
+    </li>
+  </ol>
   <section class="hub-players">
     <h2>{{ plural(total, "joueur inscrit", "joueurs inscrits") }}</h2>
     <ul class="faces {{ 'dense' if alive|length > 8 }}">

@@ -22,9 +22,10 @@ def config(tmp_path):
     return configuration.Config(
         admin_pin="4321",
         port=8000,
-        base_url="http://killer.test:8000",
+        forced_url="http://killer.test:8000",
         data_dir=tmp_path / "data",
         missions_file=missions,
+        wifi_password="motdepasse-wifi",
     )
 
 

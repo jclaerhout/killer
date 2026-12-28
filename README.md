@@ -42,15 +42,22 @@ Dans `.env`, créé au premier lancement à partir de `.env.example` :
 |---|---|---|
 | `ADMIN_PIN` | Code de `/admin`, au moins 4 chiffres. Le changer déconnecte les admins. | généré |
 | `PORT` | Port d'écoute. Le mode test utilise le suivant. | 8000 |
-| `BASE_URL` | Adresse reprise dans les QR codes, par exemple `http://192.168.1.36:8000`. | détectée |
+| `WIFI_NAME` | Nom du Wi-Fi affiché aux joueurs sur le hub. | Nouvel An 2026 |
+| `WIFI_PASSWORD` | Mot de passe du Wi-Fi, affiché lui aussi sur le hub. | vide |
+| `INTERFACE` | Carte réseau dont l'IP va dans les QR codes, par exemple `enx00e04c6828f6`. | route par défaut |
+| `BASE_URL` | Adresse fixe, par exemple `http://192.168.1.36:8000`. Désactive la détection. | détectée |
 
 Relance `./run.sh` après une modification.
+
+**QR code de connexion au Wi-Fi :** l'app le dessine elle-même à partir de `WIFI_NAME` et `WIFI_PASSWORD` (WPA/WPA2). Ils doivent être identiques à ceux de la box, majuscules et espaces compris.
+
+L'IP est relue en permanence : si elle change, le QR code du hub se met à jour en 3 secondes, sans relance. Si `INTERFACE` n'a pas d'adresse (câble débranché), c'est la route par défaut qui sert.
 
 Les missions sont dans `missions.txt`, une par ligne, relues à chaque démarrage de partie. Il en faut au moins autant que de joueurs. Pour ne pas te gâcher la surprise, fais-les relire par quelqu'un qui ne joue pas.
 
 ## Déroulé d'une partie
 
-1. **Lobby.** Ouvre `/hub` sur l'iPad. Chacun scanne le QR code, entre son prénom, puis prend une photo ou en choisit une. Toi aussi.
+1. **Lobby.** Ouvre `/hub` sur l'iPad : il affiche les deux étapes, le Wi-Fi puis le QR code. Chacun entre son prénom, puis prend une photo ou en choisit une. Toi aussi.
 2. **Démarrage.** Dans `/admin`, « Démarrer la partie ». Plus personne ne peut s'inscrire ensuite.
 3. **Chasse.** Chacun révèle sa cible et sa mission, qui se remasquent après 10 secondes. Mission accomplie : « J'ai tué ma cible ».
 4. **Confirmation.** La victime confirme sur son téléphone. Le tueur hérite alors de sa cible et de sa mission. Si elle conteste, réglez-le de vive voix, ou tranche dans l'admin : tu n'y verras que le nom de la victime.
@@ -62,10 +69,10 @@ Dans l'admin, touche un nom pour reconnecter ou retirer un joueur. « Annuler ce
 
 ## Checklist du jour J
 
-- [ ] Laptop **sur secteur**, connecté au Wi-Fi de la soirée.
-- [ ] **IP du laptop réservée dans le DHCP.** Si elle change, les QR codes et toutes les sessions sont perdus : un cookie est lié à l'adresse.
-- [ ] Wi-Fi **sans isolation des clients**. Attention aux réseaux « invités », qui l'activent souvent.
-- [ ] `./run.sh` lancé une fois avec Internet, et l'adresse affichée est bien celle du Wi-Fi.
+- [ ] Laptop **sur secteur** et **câblé** à la box, `INTERFACE` réglée sur cette carte.
+- [ ] **IP du laptop stable, de préférence réservée dans le DHCP** pour l'adresse MAC de la carte câblée. Si elle change, le QR code suit, mais l'iPad et les téléphones déjà ouverts restent sur l'ancienne adresse : rouvre `/hub`, et reconnecte chaque joueur depuis l'admin (un cookie est lié à l'adresse).
+- [ ] Wi-Fi `WIFI_NAME` actif, **sur le même réseau que le laptop** et **sans isolation des clients**. Attention aux réseaux « invités », qui l'activent souvent.
+- [ ] `./run.sh` lancé une fois avec Internet, et l'adresse affichée est bien celle de la carte câblée.
 - [ ] iPad : verrouillage automatique sur « Jamais » (Réglages, Luminosité et affichage), branché.
 - [ ] iPad : `/hub` ajouté à l'écran d'accueil depuis Safari, pour l'avoir en plein écran.
 - [ ] Un tour complet testé avec **un iPhone et un Android**.
@@ -79,7 +86,7 @@ Vérifie qu'il est sur le même Wi-Fi, sans VPN, et que l'adresse commence par `
 
     sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp   # ouvre le port au réseau local
 
-**L'adresse affichée est fausse** (Docker, Tailscale ou autre VPN). `ip -br addr` donne la bonne ; mets-la dans `BASE_URL` et relance.
+**L'adresse affichée est fausse** (Docker, Tailscale ou autre VPN). `ip -br addr` donne la bonne carte ; mets son nom dans `INTERFACE` et relance.
 
 **« Reconnexion… » reste affiché.** Le téléphone ne joint plus le serveur : Wi-Fi coupé ou serveur arrêté. Le bandeau disparaît tout seul au retour, sans recharger la page.
 
