@@ -74,7 +74,7 @@ def test_hub_lobby_shows_qr_url_and_sorted_names(party):
 
 def test_hub_lobby_explains_how_to_join(party):
     html = party.see_hub()
-    assert html.index("Connecte-toi au Wi-Fi") < html.index("Nouvel An 2026") < html.index("Entre dans la partie")
+    assert html.index("Connecte-toi au Wi-Fi") < html.index("Nouvel An 2027") < html.index("Entre dans la partie")
     assert html.count("<svg") == 2
 
 
@@ -83,8 +83,8 @@ def test_wifi_qr_holds_the_network_and_its_password(config, monkeypatch):
     monkeypatch.setattr(web, "qr_code", lambda text: seen.append(text) or "")
     create_app(config).test_client().get("/hub")
     create_app(replace(config, wifi_password="")).test_client().get("/hub")
-    assert "WIFI:T:WPA;S:Nouvel An 2026;P:motdepasse-wifi;;" in seen
-    assert "WIFI:S:Nouvel An 2026;;" in [re.sub("T:nopass;", "", text) for text in seen]
+    assert "WIFI:T:WPA;S:Nouvel An 2027;P:motdepasse-wifi;;" in seen
+    assert "WIFI:S:Nouvel An 2027;;" in [re.sub("T:nopass;", "", text) for text in seen]
 
 
 def test_wifi_password_is_only_shown_in_the_lobby(party):

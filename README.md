@@ -42,7 +42,7 @@ Dans `.env`, créé au premier lancement à partir de `.env.example` :
 |---|---|---|
 | `ADMIN_PIN` | Code de `/admin`, au moins 4 chiffres. Le changer déconnecte les admins. | généré |
 | `PORT` | Port d'écoute. Le mode test utilise le suivant. | 8000 |
-| `WIFI_NAME` | Nom du Wi-Fi affiché aux joueurs sur le hub. | Nouvel An 2026 |
+| `WIFI_NAME` | Nom du Wi-Fi affiché aux joueurs sur le hub. | Nouvel An 2027 |
 | `WIFI_PASSWORD` | Mot de passe du Wi-Fi, affiché lui aussi sur le hub. | vide |
 | `INTERFACE` | Carte réseau dont l'IP va dans les QR codes, par exemple `enx00e04c6828f6`. | route par défaut |
 | `BASE_URL` | Adresse fixe, par exemple `http://192.168.1.36:8000`. Désactive la détection. | détectée |

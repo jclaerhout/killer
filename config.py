@@ -17,7 +17,7 @@ import engine
 
 ROOT = Path(__file__).resolve().parent
 ENV_FILE = ROOT / ".env"
-WIFI_NAME = "Nouvel An 2026"
+WIFI_NAME = "Nouvel An 2027"
 SIOCGIFADDR = 0x8915  # demande au noyau Linux l'adresse IPv4 d'une interface
 
 
