@@ -20,7 +20,7 @@
   <p class="lead">Tu es inscrit, <strong>{{ name }}</strong>.</p>
   <section class="card">
     <h2>{{ "Ta photo est prête" if name in photos else "Montre ton visage" }}</h2>
-    <p class="hint">Elle s'affichera sur l'écran commun, et chez la personne qui te traquera.</p>
+    <p class="hint">Elle s'affichera sur l'écran commun, et chez la personne qui te traquera. Tu ne pourras plus en changer une fois la partie lancée.</p>
     {{ photo_buttons() }}
   </section>
   <p class="count">{{ plural(count, "joueur présent", "joueurs présents") }}</p>
@@ -78,14 +78,6 @@
              "Mission accomplie, sans discussion possible ? Ta cible devra confirmer.",
              "/kill/declare", "Oui, c'est fait", {"target_id": target_id}, "gold") }}
   {% endif %}
-
-  <details class="confirm" id="my-photo">
-    <summary class="btn btn-ghost">{{ "Changer ma photo" if name in photos else "Ajouter ma photo" }}</summary>
-    <div class="confirm-box">
-      {{ photo_buttons() }}
-      <button type="button" class="btn btn-ghost" data-close>Non, revenir</button>
-    </div>
-  </details>
 
 {% elif screen == "dead" %}
   <h1 class="title">Tu es mort</h1>

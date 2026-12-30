@@ -138,6 +138,6 @@ Les points que le cahier des charges laissait ouverts :
 - **Code PIN :** 5 essais ratés par adresse IP toutes les 5 minutes, pour qu'un invité ne puisse pas bloquer l'organisateur.
 - **Après chaque changement d'écran**, les appuis sont ignorés pendant 0,6 seconde, pour ne pas valider sa mort parce qu'un bouton vient d'arriver sous le doigt.
 - **Heures affichées :** celle de la confirmation sur le hub, celle de la déclaration dans l'admin.
-- **Photos de profil :** facultatives, l'initiale du prénom les remplace. Elles sont recadrées en carré par le téléphone, ce qui efface aussi leurs données GPS, puis rangées dans la base. On peut en changer en cours de partie. Elles suivent le joueur dans « Rejouer avec les mêmes joueurs » et disparaissent avec lui.
+- **Photos de profil :** facultatives, l'initiale du prénom les remplace. Elles sont recadrées en carré par le téléphone, ce qui efface aussi leurs données GPS, puis rangées dans la base. Elles sont figées au lancement de la partie : on ne peut plus ni en ajouter, ni en changer. Elles suivent le joueur dans « Rejouer avec les mêmes joueurs » et disparaissent avec lui.
 - **Appareil photo :** en `http://`, un navigateur interdit la caméra aux pages web. Le bouton ouvre donc l'appareil photo du téléphone.
 - **Police :** Abril Fatface, licence libre OFL, servie localement.

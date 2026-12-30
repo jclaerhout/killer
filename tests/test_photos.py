@@ -77,6 +77,24 @@ def test_bad_files_are_refused(lobby, data, status, message):
     assert engine.photos_of(lobby.conn, NAMES) == before
 
 
+def test_photos_are_frozen_once_the_game_starts(lobby):
+    assert "data-photo" in lobby.see("Ana")
+    before = engine.photos_of(lobby.conn, NAMES)
+    engine.start_game(lobby.conn, MISSIONS, FixedOrder())
+
+    def refused():
+        response = send(lobby.phones["Ana"], jpeg("autre"))
+        assert response.status_code == 400 and "figées" in response.text
+        assert engine.photos_of(lobby.conn, NAMES) == before
+        assert "data-photo" not in lobby.see("Ana")
+
+    refused()
+    engine.end_game(lobby.conn)
+    refused()
+    engine.new_game(lobby.conn, keep_players=True)
+    assert send(lobby.phones["Ana"], jpeg("autre")).status_code == 204
+
+
 def test_strangers_cannot_send_a_photo(lobby):
     assert send(lobby.app.test_client(), jpeg("x")).status_code == 400
 

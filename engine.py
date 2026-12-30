@@ -316,12 +316,18 @@ def player_id_from_session(conn, token):
 
 
 def set_photo(conn, player_id, jpeg):
-    """Enregistre ou remplace la photo d'un joueur, déjà recadrée par son téléphone."""
+    """Enregistre ou remplace la photo d'un joueur, déjà recadrée par son téléphone.
+
+    Seulement dans le lobby : une fois la partie lancée, chacun garde le visage que son
+    chasseur a vu.
+    """
     if len(jpeg) > PHOTO_MAX:
         raise GameError("Cette photo est trop lourde.")
     if not jpeg.startswith(b"\xff\xd8\xff"):
         raise GameError("Ce fichier n'est pas une photo que je sais afficher.")
     with transaction(conn):
+        if _status(conn) != "lobby":
+            raise GameError("Trop tard, les photos sont figées depuis le début de la partie.")
         conn.execute(
             "INSERT OR REPLACE INTO photos (player_id, token, jpeg) VALUES (?, ?, ?)",
             (player_id, secrets.token_urlsafe(16), jpeg),

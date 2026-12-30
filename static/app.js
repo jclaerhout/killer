@@ -127,8 +127,6 @@
     } finally {
       clearTimeout(timer);
     }
-    const panel = document.getElementById("my-photo");
-    if (panel) panel.open = false;
     tell("Photo enregistrée.", 2500);
     refresh();
   };
