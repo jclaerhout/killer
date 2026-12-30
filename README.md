@@ -79,6 +79,7 @@ Dans l'admin, touche un nom pour reconnecter ou retirer un joueur. « Annuler ce
 - [ ] `./run.sh` lancé une fois avec Internet, et l'adresse affichée est bien celle de la carte câblée.
 - [ ] iPad : verrouillage automatique sur « Jamais » (Réglages, Luminosité et affichage), branché.
 - [ ] iPad : `/hub` ajouté à l'écran d'accueil depuis Safari, pour l'avoir en plein écran.
+- [ ] Télé comme écran commun : ouvrir `/hub` dans son navigateur, et désactiver l'économiseur d'écran et l'arrêt automatique.
 - [ ] Un tour complet testé avec **un iPhone et un Android**.
 - [ ] Code PIN noté, et `/admin` ouvert sur ton téléphone.
 - [ ] Mode test arrêté.
@@ -130,6 +131,7 @@ Les points que le cahier des charges laissait ouverts :
 - **Nouvelle partie** n'est possible qu'une fois la partie terminée. « Rejouer avec les mêmes joueurs » ne garde pas ceux qui ont été retirés. Les résultats précédents sont effacés, après l'enregistrement du récit. Si le récit ne peut pas être écrit, rien n'est effacé.
 - **Récit de la partie :** un fichier HTML autonome, photos comprises, qui s'ouvre sans le serveur. Il n'est accessible qu'une fois la partie finie, et n'est écrit sur le disque qu'au lancement de la suivante : tant que la fin peut être annulée, il trahirait une partie en cours. Il raconte aussi ce qui a été annulé, mais pas les reconnexions ni les photos.
 - **Missions prioritaires :** elles sortent toujours, mais qui reçoit laquelle reste tiré au sort, puisque l'organisateur joue aussi. Avec moins de joueurs que de missions prioritaires, on pioche parmi elles.
+- **Hub sur une télé :** il doit marcher sur une Samsung de 2021, dont le navigateur date de 2019 (Chromium 76). Deux expressions de `static/htmx.min.js` ont donc été réécrites à l'identique dans une syntaxe plus ancienne ; à refaire si on met HTMX à jour (un test le vérifie).
 - **Hub de fin :** les listes rétrécissent jusqu'à tenir sur l'écran, sans défilement.
 - **Un joueur retiré** apparaît « a quitté la partie » sur le hub. Ses meurtres comptent dans le classement.
 - **Sans aucun meurtre**, le meilleur tueur est « Personne ».

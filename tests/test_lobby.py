@@ -87,6 +87,15 @@ def test_hub_shows_the_rules_only_before_the_game(party):
     assert "Les règles" not in party.see_hub()
 
 
+def test_hub_runs_on_a_2021_tv(party):
+    """Chromium 76 : une seule expression trop récente, et le hub ne se met plus à jour."""
+    for name in ("htmx.min.js", "app.js"):
+        script = party.hub.get(f"/static/{name}").text
+        assert not re.search(r"\?\.[a-zA-Z_$\[(]|\?\?", script), name
+    css = re.sub(r"/\*.*?\*/", "", party.hub.get("/static/style.css").text, flags=re.S)
+    assert not re.search(r"clamp\(|\bmin\(|\bmax\(|\binset:", css)
+
+
 def test_wifi_qr_holds_the_network_and_its_password(config, monkeypatch):
     seen = []
     monkeypatch.setattr(web, "qr_code", lambda text: seen.append(text) or "")

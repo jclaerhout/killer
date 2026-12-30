@@ -20,7 +20,8 @@ terminal ne doivent montrer un tueur, une cible ou une mission non accomplie.
 
 Python du système dans `.venv`, Flask, Gunicorn (1 worker, 8 threads), SQLite sans ORM,
 Jinja2, HTMX copié dans `static/`, un seul fichier CSS. Pas d'étape de build, pas de CDN :
-tout doit marcher sans Internet.
+tout doit marcher sans Internet. Le hub tourne sur une télé Samsung de 2021 (Chromium 76) : pas de
+syntaxe JS ou CSS plus récente dans ce qu'il charge.
 
 ## Où est quoi
 

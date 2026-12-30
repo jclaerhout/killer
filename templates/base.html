@@ -11,9 +11,9 @@
   {% block head %}{% endblock %}
   <title>Killer</title>
   <link rel="icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/htmx.min.js" defer></script>
-  <script src="/static/app.js" defer></script>
+  <link rel="stylesheet" href="/static/style.css?v={{ static_version }}">
+  <script src="/static/htmx.min.js?v={{ static_version }}" defer></script>
+  <script src="/static/app.js?v={{ static_version }}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <p id="offline" class="offline" role="status" hidden>Reconnexion…</p>

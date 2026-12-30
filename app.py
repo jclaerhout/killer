@@ -66,7 +66,10 @@ def create_app(config=None):
     app.add_template_filter(day)
     app.add_template_filter(duration)
     app.add_template_filter(lambda data: base64.b64encode(data).decode(), "base64")
-    app.context_processor(lambda: {"test_mode": config.test_mode})
+    # Dans l'adresse des fichiers : une télé ne peut pas garder l'ancien style en mémoire.
+    files = b"".join((STATIC / name).read_bytes() for name in ("style.css", "app.js", "htmx.min.js"))
+    version = hashlib.sha256(files).hexdigest()[:8]
+    app.context_processor(lambda: {"test_mode": config.test_mode, "static_version": version})
     app.teardown_appcontext(close_db)
     app.after_request(set_headers)
     app.register_error_handler(404, lambda e: (message_page("Cette page n'existe pas."), 404))

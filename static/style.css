@@ -50,7 +50,9 @@ h2 { font: 400 1.5rem/1.2 var(--poster); }
 .offline {
   position: fixed;
   z-index: 10;
-  inset: 0 0 auto;
+  top: 0;
+  right: 0;
+  left: 0;
   padding: calc(env(safe-area-inset-top) + 0.4rem) 1rem 0.4rem;
   background: var(--gold);
   color: var(--night);
@@ -83,7 +85,9 @@ h2 { font: 400 1.5rem/1.2 var(--poster); }
 .toast {
   position: fixed;
   z-index: 8;
-  inset: auto 1rem calc(env(safe-area-inset-bottom) + 1rem);
+  right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  left: 1rem;
   max-width: 28rem;
   margin: 0 auto;
   padding: 0.75rem 1rem;
@@ -112,8 +116,10 @@ h2 { font: 400 1.5rem/1.2 var(--poster); }
   vertical-align: middle;
 }
 .avatar-xl { justify-self: start; width: 9rem; height: 9rem; border-width: 3px; font-size: 4rem; }
-.person { display: inline-flex; align-items: center; gap: 0.4em; vertical-align: middle; }
-.with-avatar { display: flex; align-items: center; gap: 0.5em; }
+.person { display: inline-flex; align-items: center; vertical-align: middle; }
+.person > * + * { margin-left: 0.4em; }
+.with-avatar { display: flex; align-items: center; }
+.with-avatar > * + * { margin-left: 0.5em; }
 .names-out .avatar, .dead .avatar, .removed .avatar { border-color: var(--line); filter: grayscale(1); }
 
 /* Juste après un changement d'écran, les appuis sont ignorés (voir app.js). */
@@ -253,9 +259,13 @@ a { color: var(--gold); }
 .roster details[id^="manage"][open] > summary::after { content: "\2212"; }
 .roster .dead > .name, .roster .removed > .name { color: var(--rose); text-decoration: line-through; }
 
-/* --- Hub : lisible à trois mètres ---------------------------------------------- */
+/* --- Hub : lisible à trois mètres ----------------------------------------------
+   Il doit marcher sur une télé Samsung de 2021 (Chromium 76) : ni clamp(), ni min(), ni
+   inset, ni gap dans une boîte flex (dans une grille, gap marche). Tout est en em et suit
+   la hauteur de l'écran, donc la même mise en page tient de l'iPad à la télé. */
 
-.hub { font-size: clamp(16px, 2.6vmin, 30px); }
+.hub { font-size: 2.6vmin; }
+@media (orientation: portrait) and (max-width: 600px) { .hub { font-size: 16px; } }
 
 .hub #screen {
   display: grid;
@@ -269,7 +279,8 @@ a { color: var(--gold); }
 .hub .lead { font-size: 1.4em; }
 .hub .hint { font-size: 1.2em; }
 
-.names { display: flex; flex-wrap: wrap; gap: 0.15em 0.9em; font: 400 2em/1.25 var(--poster); }
+.names { display: flex; flex-wrap: wrap; font: 400 2em/1.25 var(--poster); }
+.names > li { margin: 0 0.9em 0.15em 0; }
 .names + h2 { margin-top: 0.5em; }
 .names small { font-family: var(--text); font-size: 0.5em; }
 .names.dense { font-size: 1.6em; }
@@ -282,10 +293,12 @@ a { color: var(--gold); }
 .faces .avatar { width: var(--face); height: var(--face); }
 .faces span.avatar { width: calc(var(--face) / 2); height: calc(var(--face) / 2); font-size: 2em; }
 .faces + h2 { margin-top: 0.5em; }
+.faces .person > * + * { margin-left: 0; }
 /* Le trait de <s> ne traverse pas une boîte flex : il faut le remettre sur le prénom. */
 s .person > span:last-child { text-decoration: line-through; }
 .names-out { font-size: 1.35em; color: var(--rose); }
-.names-out.dense { gap: 0.15em 0.7em; font-size: 1.05em; }
+.names-out.dense { font-size: 1.05em; }
+.names-out.dense > li { margin-right: 0.7em; }
 .is-new { animation: arrive 1.2s ease-out; }
 @keyframes arrive { from { color: var(--gold); opacity: 0; transform: translateY(0.4em); } }
 
