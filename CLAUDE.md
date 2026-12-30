@@ -10,6 +10,8 @@ L'organisateur joue aussi. Pendant une partie, ni l'admin, ni le hub, ni les log
 terminal ne doivent montrer un tueur, une cible ou une mission non accomplie.
 
 - Ne lis jamais `data/killer.db` et n'affiche jamais son contenu.
+- La table `events` (journal de la partie) contient tous les secrets : elle ne sort que par
+  `engine.recap` et les résultats, une fois la partie terminée.
 - N'affiche pas le contenu de `missions.txt` dans le terminal ni dans un résumé.
 - Pour essayer ou déboguer, utilise `./run.sh --test` : base, port, cookies et missions séparés.
 - Un message d'erreur ou de log ne contient ni cible, ni tueur, ni mission, ni jeton.

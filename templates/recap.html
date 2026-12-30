@@ -1,0 +1,105 @@
+{# Le récit complet d'une partie. Un seul fichier, images et police comprises : il se lit
+   tel quel depuis data/recaps/, sans le serveur. Il ne sort jamais avant la fin. #}
+{% from "_macros.html" import plural %}
+{% macro face(name) %}
+{%- if name in photos -%}<img class="face" src="data:image/jpeg;base64,{{ photos[name]|base64 }}" alt="">
+{%- else -%}<span class="face" aria-hidden="true">{{ name[0]|upper }}</span>{%- endif -%}
+{% endmacro %}
+{% macro mission(event) %}<p class="mission">{{ event.mission|french }}</p>{% endmacro %}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Killer du {{ results.started_at|day }}</title>
+<style>
+@font-face { font-family: "Abril Fatface"; src: url("data:font/woff2;base64,{{ font|base64 }}") format("woff2"); }
+:root { color-scheme: dark; --night: #1a0a10; --velvet: #2a111b; --line: #5a2c3d; --cream: #f6e7df; --rose: #c9a6ab; --gold: #f2b84b; }
+@media print { :root { color-scheme: light; --night: #fff; --velvet: #fff; --line: #cbb; --cream: #000; --rose: #555; --gold: #7a1f3a; } }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; background: var(--night); color: var(--cream); font: 1.0625rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: anywhere; }
+h1, h2, .winner { font-family: "Abril Fatface", Georgia, serif; font-weight: 400; line-height: 1.15; }
+h1 { color: var(--gold); font-size: 2.75rem; }
+h2 { margin: 2.5rem 0 0.75rem; font-size: 1.6rem; }
+ol { list-style: none; }
+.hint, .mission { color: var(--rose); }
+.podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.podium > div { padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 0.4rem; background: var(--velvet); }
+.winner { color: var(--gold); font-size: 1.75rem; }
+.face { display: inline-grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border: 2px solid var(--gold); border-radius: 50%; color: var(--gold); object-fit: cover; }
+li { break-inside: avoid; border-bottom: 1px solid var(--line); }
+.ranking li { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0; }
+.ranking .rank { min-width: 1.5rem; color: var(--rose); }
+.ranking .score { margin-left: auto; text-align: right; }
+.deal li, .events li { padding: 0.6rem 0; }
+.events li { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; }
+time { color: var(--gold); font-variant-numeric: tabular-nums; }
+.key { margin: 0 -0.75rem; padding-inline: 0.75rem !important; background: var(--velvet); font-size: 1.15em; }
+</style>
+</head>
+<body>
+<h1>Le récit du killer</h1>
+<p class="hint">{{ results.started_at|day }}, de {{ results.started_at|clock }} à {{ results.ended_at|clock }}.
+  {{ plural(results.ranking|length, "joueur", "joueurs") }},
+  {{ plural(results.kill_count, "meurtre", "meurtres") }},
+  {{ plural(results.contests, "contestation", "contestations") }}.</p>
+
+<div class="podium">
+  <div>
+    <p class="hint">{{ "Dernier survivant" if results.survivors|length == 1 else "Survivants" }}</p>
+    <p class="winner">{{ results.survivors|map(attribute="name")|join(", ") }}</p>
+  </div>
+  <div>
+    <p class="hint">{{ "Meilleurs tueurs" if results.best_killers|length > 1 else "Meilleur tueur" }}</p>
+    <p class="winner">{{ results.best_killers|join(", ") or "Personne" }}</p>
+    {% if results.best_killers %}<p>{{ plural(results.best_score, "meurtre", "meurtres") }}{{ " chacun" if results.best_killers|length > 1 }}</p>{% endif %}
+  </div>
+</div>
+
+<h2>Classement</h2>
+<ol class="ranking">
+  {% for player in results.ranking %}
+  <li><span class="rank">{{ player.rank }}</span>{{ face(player.name) }}<strong>{{ player.name }}</strong>
+    <span class="score">{{ plural(player.kills, "meurtre", "meurtres") }}<br>
+      <small class="hint">{{ {"alive": "en vie", "dead": "mort", "removed": "a quitté la partie"}[player.status] }}</small></span></li>
+  {% endfor %}
+</ol>
+
+{% if deal %}
+<h2>Au départ, qui chassait qui</h2>
+<ol class="deal">
+  {% for event in deal %}
+  <li><strong>{{ event.killer }}</strong> devait tuer <strong>{{ event.victim }}</strong>{{ mission(event) }}</li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+<h2>Tout ce qui s'est passé</h2>
+<ol class="events">
+  {% for event in events %}
+  {% set killer %}<strong>{{ event.killer }}</strong>{% endset %}
+  {% set victim %}<strong>{{ event.victim }}</strong>{% endset %}
+  <li{% if event.kind in ("start", "confirm", "validate", "end") %} class="key"{% endif %}>
+    <time>{{ event.time|clock }}</time>
+    <div>
+    {% if event.kind == "start" %}La partie commence avec {{ event.detail }} joueurs.
+    {% elif event.kind == "declare" %}{{ killer }} déclare avoir tué {{ victim }}.{{ mission(event) }}
+    {% elif event.kind == "contest" %}{{ victim }} conteste la déclaration de {{ killer }}.
+    {% elif event.kind == "withdraw" %}{{ killer }} retire sa déclaration contre {{ victim }}.
+    {% elif event.kind == "overrule" %}L'organisateur annule la déclaration de {{ killer }} contre {{ victim }}.
+    {% elif event.kind == "void" %}La déclaration de {{ killer }} contre {{ victim }} tombe à l'eau.
+    {% elif event.kind == "confirm" %}{{ killer }} a tué {{ victim }}, qui le reconnaît.{{ mission(event) }}
+    {% elif event.kind == "validate" %}{{ killer }} a tué {{ victim }}. L'organisateur a tranché.{{ mission(event) }}
+    {% elif event.kind == "inherit" %}{{ killer }} chasse maintenant {{ victim }}.{{ mission(event) }}
+    {% elif event.kind == "remove" %}{{ victim }} quitte la partie.
+    {% elif event.kind == "undo" %}Retour en arrière&nbsp;: «&nbsp;{{ event.detail }}&nbsp;» est annulé.
+    {% elif event.kind == "end" %}{{ "Fin de la partie : il ne reste qu'une personne en vie."|french if event.detail == "last" else "L'organisateur met fin à la partie." }}
+    {% endif %}
+    </div>
+  </li>
+  {% else %}
+  <li class="hint">Rien n'a été noté pendant cette partie.</li>
+  {% endfor %}
+</ol>
+</body>
+</html>

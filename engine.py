@@ -72,6 +72,18 @@ CREATE TABLE IF NOT EXISTS snapshots (
     state      TEXT NOT NULL
 );
 
+-- Le journal de la partie, pour le récit de fin. Il contient tous les secrets : seules
+-- _results et _recap le lisent, et seulement une fois la partie terminée.
+CREATE TABLE IF NOT EXISTS events (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    at         REAL NOT NULL,
+    kind       TEXT NOT NULL,
+    killer_id  INTEGER REFERENCES players (id),
+    victim_id  INTEGER REFERENCES players (id),
+    mission_id INTEGER REFERENCES missions (id),
+    detail     TEXT
+);
+
 -- À part de players, pour ne pas charger les images à chaque lecture d'un joueur.
 -- Le jeton change avec la photo : son adresse peut rester en cache indéfiniment.
 CREATE TABLE IF NOT EXISTS photos (
@@ -183,6 +195,19 @@ def _require(conn, expected):
         )
 
 
+def _log(conn, kind, killer=None, victim=None, mission=None, detail=None):
+    """Ajoute une ligne au journal, dans la transaction de l'action qu'elle raconte."""
+    conn.execute(
+        """INSERT INTO events (at, kind, killer_id, victim_id, mission_id, detail)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (time.time(), kind, killer, victim, mission, detail),
+    )
+
+
+def _log_kill(conn, kind, kill):
+    _log(conn, kind, kill["killer_id"], kill["victim_id"], kill["mission_id"])
+
+
 def _player(conn, player_id):
     return conn.execute("SELECT * FROM players WHERE id = ?", (player_id,)).fetchone()
 
@@ -208,12 +233,14 @@ def _close_kill(conn, kill_id, status):
 
 def _cancel_open_kills(conn, player_id=None):
     """Annule les meurtres ouverts, tous ou seulement ceux qui impliquent un joueur."""
-    conn.execute(
-        f"""UPDATE kills SET status = 'cancelled', resolved_at = :now
-            WHERE status IN {OPEN}
-              AND (:player IS NULL OR :player IN (killer_id, victim_id))""",
-        {"now": time.time(), "player": player_id},
-    )
+    open_kills = conn.execute(
+        f"""SELECT * FROM kills WHERE status IN {OPEN}
+              AND (:player IS NULL OR :player IN (killer_id, victim_id)) ORDER BY id""",
+        {"player": player_id},
+    ).fetchall()
+    for kill in open_kills:
+        _close_kill(conn, kill["id"], "cancelled")
+        _log_kill(conn, "void", kill)
 
 
 def _leave_loop(conn, player_id, status):
@@ -229,6 +256,7 @@ def _finish(conn, reason):
         "UPDATE game SET status = 'finished', ended_at = ?, end_reason = ?",
         (time.time(), reason),
     )
+    _log(conn, "end", detail=reason)
 
 
 def _snapshot(conn, label, kill_id=None, player_id=None):
@@ -320,6 +348,13 @@ def kick_from_lobby(conn, player_id):
             raise GameError("Ce joueur n'est plus inscrit.")
 
 
+def clear_lobby(conn):
+    """Désinscrit tout le monde, photos comprises, sans qu'une partie ait eu lieu."""
+    with transaction(conn):
+        _require(conn, "lobby")
+        conn.execute("DELETE FROM players")
+
+
 def create_reconnect(conn, player_id):
     """Prépare un lien à usage unique. En créer un nouveau remplace le précédent."""
     with transaction(conn):
@@ -381,14 +416,17 @@ def start_game(conn, missions, rng=SystemRandom()):
                 f"Pas assez de missions : {len(missions)} pour {len(loop)} joueurs."
             )
         rng.shuffle(loop)
+        _log(conn, "start", detail=str(len(loop)))
         for i, text in enumerate(rng.sample(missions, len(loop))):
             mission_id = conn.execute(
                 "INSERT INTO missions (text) VALUES (?)", (text,)
             ).lastrowid
+            target_id = loop[(i + 1) % len(loop)]
             conn.execute(
                 "UPDATE players SET target_id = ?, mission_id = ? WHERE id = ?",
-                (loop[(i + 1) % len(loop)], mission_id, loop[i]),
+                (target_id, mission_id, loop[i]),
             )
+            _log(conn, "deal", loop[i], target_id, mission_id)
         conn.execute("UPDATE game SET status = 'running', started_at = ?", (time.time(),))
 
 
@@ -410,6 +448,7 @@ def declare_kill(conn, killer_id, target_id):
                VALUES (?, ?, ?, ?)""",
             (killer_id, target_id, killer["mission_id"], time.time()),
         )
+        _log(conn, "declare", killer_id, target_id, killer["mission_id"])
 
 
 def cancel_kill(conn, kill_id, killer_id=None):
@@ -420,6 +459,7 @@ def cancel_kill(conn, kill_id, killer_id=None):
         if killer_id not in (None, kill["killer_id"]):
             raise GameError("Cette déclaration n'est pas la tienne.")
         _close_kill(conn, kill_id, "cancelled")
+        _log_kill(conn, "overrule" if killer_id is None else "withdraw", kill)
 
 
 def contest_kill(conn, kill_id, victim_id):
@@ -428,7 +468,10 @@ def contest_kill(conn, kill_id, victim_id):
         kill = _open_kill(conn, kill_id)
         if victim_id != kill["victim_id"]:
             raise GameError("Cette déclaration ne te concerne pas.")
+        if kill["status"] == "contested":
+            return  # double clic : le journal ne garde qu'une contestation
         conn.execute("UPDATE kills SET status = 'contested' WHERE id = ?", (kill_id,))
+        _log_kill(conn, "contest", kill)
 
 
 def confirm_kill(conn, kill_id, victim_id=None):
@@ -442,6 +485,7 @@ def confirm_kill(conn, kill_id, victim_id=None):
 
         _snapshot(conn, f"Élimination de {victim['name']}", kill_id, victim["id"])
         _close_kill(conn, kill_id, "confirmed")
+        _log_kill(conn, "validate" if victim_id is None else "confirm", kill)
         _cancel_open_kills(conn, victim["id"])  # la victime avait peut-être déclaré un meurtre
         _leave_loop(conn, victim["id"], "dead")
 
@@ -453,6 +497,7 @@ def confirm_kill(conn, kill_id, victim_id=None):
                 "UPDATE players SET target_id = ?, mission_id = ? WHERE id = ?",
                 (victim["target_id"], victim["mission_id"], kill["killer_id"]),
             )
+            _log(conn, "inherit", kill["killer_id"], victim["target_id"], victim["mission_id"])
 
 
 def remove_player(conn, player_id):
@@ -467,6 +512,7 @@ def remove_player(conn, player_id):
         ).fetchone()
 
         _snapshot(conn, f"Retrait de {gone['name']}", player_id=player_id)
+        _log(conn, "remove", victim=player_id)
         _cancel_open_kills(conn, player_id)
         _leave_loop(conn, player_id, "removed")
 
@@ -478,6 +524,7 @@ def remove_player(conn, player_id):
                 "UPDATE players SET target_id = ? WHERE id = ?",
                 (gone["target_id"], hunter["id"]),
             )
+            _log(conn, "inherit", hunter["id"], gone["target_id"], hunter["mission_id"])
 
 
 def end_game(conn):
@@ -512,12 +559,19 @@ def undo_last(conn, snapshot_id):
             state["players"],
         )
         conn.execute("DELETE FROM snapshots WHERE id = ?", (last["id"],))
+        _log(conn, "undo", detail=last["label"])
 
 
-def new_game(conn, keep_players):
-    """Retour au lobby. Les joueurs retirés en cours de partie ne sont pas gardés."""
+def new_game(conn, keep_players, archive=None):
+    """Retour au lobby. Les joueurs retirés en cours de partie ne sont pas gardés.
+
+    archive reçoit le récit juste avant l'effacement : s'il échoue, rien n'est effacé.
+    """
     with transaction(conn):
         _require(conn, "finished")
+        if archive:
+            archive(_recap(conn))
+        conn.execute("DELETE FROM events")
         conn.execute("DELETE FROM snapshots")
         conn.execute("DELETE FROM kills")
         conn.execute("UPDATE players SET target_id = NULL, mission_id = NULL")
@@ -672,6 +726,38 @@ def admin_view(conn):
         }
 
 
+def recap(conn):
+    """Le récit complet : tous les secrets de la partie, donc jamais avant la fin."""
+    with reading(conn):
+        if _status(conn) != "finished":
+            raise GameError("Le récit complet sera dévoilé à la fin de la partie.")
+        return _recap(conn)
+
+
+def _recap(conn):
+    events = [
+        dict(row)
+        for row in conn.execute(
+            """SELECT e.at AS time, e.kind, e.detail,
+                      killer.name AS killer, victim.name AS victim, m.text AS mission
+               FROM events e
+               LEFT JOIN players killer ON killer.id = e.killer_id
+               LEFT JOIN players victim ON victim.id = e.victim_id
+               LEFT JOIN missions m ON m.id = e.mission_id
+               ORDER BY e.id"""
+        )
+    ]
+    photos = conn.execute(
+        "SELECT p.name, f.jpeg FROM photos f JOIN players p ON p.id = f.player_id"
+    )
+    return {
+        "results": _results(conn),
+        "deal": [e for e in events if e["kind"] == "deal"],  # dans l'ordre de la boucle
+        "events": [e for e in events if e["kind"] != "deal"],
+        "photos": {row["name"]: row["jpeg"] for row in photos},
+    }
+
+
 def _result_photos(conn, results):
     return photos_of(conn, [p["name"] for p in results["ranking"]])
 
@@ -697,15 +783,33 @@ def _results(conn):
         player["rank"] = 1 + sum(other["kills"] > player["kills"] for other in ranking)
 
     best = max((p["kills"] for p in ranking), default=0)
+    # Un retrait annulé puis refait a deux lignes au journal : seule la dernière compte.
+    departures = conn.execute(
+        """SELECT p.name, MAX(e.at) AS time FROM players p
+           JOIN events e ON e.victim_id = p.id AND e.kind = 'remove'
+           WHERE p.status = 'removed' GROUP BY p.id"""
+    )
+    timeline = [
+        {"time": k["resolved_at"], "killer": k["killer"], "victim": k["victim"],
+         "mission": k["mission"]}
+        for k in kills
+    ] + [
+        {"time": d["time"], "killer": None, "victim": d["name"], "mission": None}
+        for d in departures
+    ]
+    game = conn.execute("SELECT * FROM game").fetchone()
     return {
-        "end_reason": conn.execute("SELECT end_reason FROM game").fetchone()["end_reason"],
+        "started_at": game["started_at"],
+        "ended_at": game["ended_at"],
+        "end_reason": game["end_reason"],
+        "contests": conn.execute(
+            "SELECT COUNT(*) FROM events WHERE kind = 'contest'"
+        ).fetchone()[0],
         "survivors": [p for p in ranking if p["status"] == "alive"],
         "best_killers": [p["name"] for p in ranking if best and p["kills"] == best],
         "best_score": best,
         "ranking": ranking,
-        "kills": [
-            {"time": k["resolved_at"], "killer": k["killer"], "victim": k["victim"],
-             "mission": k["mission"]}
-            for k in kills
-        ],
+        "kill_count": len(kills),
+        # Meurtres et départs, dans l'ordre ; killer vaut None pour un départ.
+        "timeline": sorted(timeline, key=lambda event: event["time"]),
     }

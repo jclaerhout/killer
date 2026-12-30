@@ -32,7 +32,7 @@ def kill(game, killer):
     engine.confirm_kill(game.conn, kills(game.conn)[-1]["id"])
 
 
-ACTIONS = ["start", "kick", "remove", "kill/confirm", "kill/cancel", "undo",
+ACTIONS = ["start", "kick", "clear", "remove", "kill/confirm", "kill/cancel", "undo",
            "reconnect", "reconnect/close", "end", "new"]
 
 

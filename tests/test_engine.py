@@ -138,7 +138,7 @@ def test_full_game_until_last_survivor(conn):
     results = engine.hub_view(conn)["results"]
     assert [p["name"] for p in results["survivors"]] == ["Ana"]
     assert results["best_killers"] == ["Ana"] and results["best_score"] == 3
-    assert [k["victim"] for k in results["kills"]] == ["Bob", "Cid", "Dan"]
+    assert [k["victim"] for k in results["timeline"]] == ["Bob", "Cid", "Dan"]
 
 
 def test_best_killers_can_tie_and_be_dead(conn):

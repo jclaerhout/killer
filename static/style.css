@@ -294,7 +294,7 @@ s .person > span:last-child { text-decoration: line-through; }
 .hub-running { grid-template-rows: auto auto 1fr; }
 
 /* Les longues listes défilent dans leur coin : les joueurs restent toujours visibles. */
-.hub-feed, .hub .reveal { display: flex; flex-direction: column; min-height: 0; }
+.hub-feed { display: flex; flex-direction: column; min-height: 0; }
 .hub .feed {
   flex: 1;
   align-content: start;
@@ -370,30 +370,48 @@ s .person > span:last-child { text-decoration: line-through; }
 .winner { font: 400 3.25em/1.05 var(--poster); color: var(--gold); }
 .winner-many { font-size: 2em; }
 .player .names { font-size: 1.6rem; }
-.hub .names.many { font-size: 1.3em; }
 
 .ranking ol { margin-top: 0.5em; }
-.ranking li { display: flex; gap: 0.8em; padding: 0.35em 0; border-bottom: 1px solid var(--line); }
+.ranking li { display: flex; padding: 0.35em 0; border-bottom: 1px solid var(--line); }
 .ranking li { align-items: center; }
+.ranking .rank, .ranking .who { margin-right: 0.8em; }
 .ranking .rank { min-width: 1.4em; color: var(--rose); font-variant-numeric: tabular-nums; }
 .ranking .score { margin-left: auto; color: var(--gold); font-weight: 700; }
 .ranking .alive .who { font-weight: 700; }
 .ranking .dead .who, .ranking .removed .who { color: var(--rose); }
 .reveal .feed { margin-top: 0.75em; }
 
-.hub .podium { grid-template-columns: 1fr 1fr; gap: 2em; }
-.hub .results { grid-template-rows: auto auto 1fr; gap: 1.2em 2em; }
-.hub .ranking ol { columns: 2; column-gap: 2em; }
-.hub .ranking li { break-inside: avoid; }
-.hub .reveal .feed { gap: 0.55em; line-height: 1.3; }
+/* Le hub montre tout sans défiler : les listes [data-fit] partent grandes et app.js les
+   réduit jusqu'à ce qu'elles tiennent. overflow: auto ne sert que si cela ne suffit pas. */
+.hub-end { display: grid; gap: 0.6em 1.6em; min-height: 0; }
+.hub-podium { display: grid; grid-template-columns: 1fr 1fr; gap: 2em; }
+.hub-end h2 { font-size: 1.2em; }
+.hub-end .winner { font-size: 2em; }
+.hub-end .winner-many { display: flex; flex-wrap: wrap; font-size: 1.3em; }
+.hub-end .winner-many .person { margin: 0 0.8em 0.25em 0; }
+.hub-figures { display: flex; flex-wrap: wrap; align-items: baseline; }
+.hub-figures span { margin-right: 1.6em; }
+.hub-figures b { color: var(--gold); font: 400 1.5em/1.2 var(--poster); }
+.hub-figures .hint { margin-right: 0; margin-left: auto; font-size: 1em; }
+.hub-end > section { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.hub-end [data-fit] { flex: 1; min-height: 0; margin-top: 0.4em; overflow: auto; font-size: 1.4em; }
+/* Un prénom ne se coupe pas : s'il est trop long, c'est toute la liste qui rétrécit. */
+.hub-end .ranking ol { white-space: nowrap; font-size: 1.15em; }
+.hub-end .ranking li { padding: 0.2em 0; }
+.hub-story ol { columns: 2; column-gap: 1.6em; column-fill: auto; line-height: 1.25; }
+.hub-story li { display: grid; grid-template-columns: auto 1fr; gap: 0.7em; padding: 0.2em 0 0.4em; break-inside: avoid; }
+.hub-story time { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hub-story strong { font: 400 1.15em/1 var(--poster); }
+.hub-story p { color: var(--rose); }
 
 @media (orientation: landscape) {
-  .hub .results { grid-template: auto 1fr / 1fr 1fr; }
-  .hub .podium { grid-column: 1 / -1; }
+  .hub-end { grid-template: auto auto 1fr / 1fr 3fr; }
+  .hub-podium, .hub-figures { grid-column: 1 / -1; }
 }
-
 @media (orientation: portrait) {
-  .hub .winner .person { display: inline-grid; justify-items: start; gap: 0.1em; }
+  .hub-end { grid-template-rows: auto auto auto 1fr; }
+  .hub-end .ranking ol { flex: none; columns: 2; column-gap: 2em; font-size: 0.9em; }
+  .hub-end .ranking li { break-inside: avoid; }
 }
 
 @media (prefers-reduced-motion: reduce) {

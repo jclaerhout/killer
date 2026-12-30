@@ -84,13 +84,23 @@
   </ul>
 </section>
 
-{% if status == "running" %}
+{% if status == "lobby" and players %}
+  {{ confirm("clear", "Vider le lobby",
+             "Désinscrire tout le monde, photos comprises ? Chacun devra se réinscrire.",
+             "/admin/clear", "Oui, vider le lobby") }}
+{% elif status == "running" %}
   {{ confirm("end", "Terminer la partie maintenant",
              "Arrêter la partie et tout révéler sur tous les écrans ?",
              "/admin/end", "Oui, terminer") }}
 {% elif status == "finished" %}
 <section class="stack">
+  <h2>Récit de la partie</h2>
+  <a class="btn btn-ghost" href="/recap">Lire le récit complet</a>
+  <a class="btn btn-ghost" href="/recap?download">Télécharger le récit</a>
+</section>
+<section class="stack">
   <h2>Nouvelle partie</h2>
+  <p class="hint">Le récit est d'abord enregistré sur le laptop, puis la partie est effacée.</p>
   {{ confirm("new-keep", "Rejouer avec les mêmes joueurs",
              "Effacer les résultats et revenir au lobby avec les mêmes joueurs ?",
              "/admin/new", "Oui, rejouer", {"keep": 1}, "primary") }}

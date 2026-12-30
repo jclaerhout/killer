@@ -1,4 +1,4 @@
-{# Affiché sur le hub et sur chaque téléphone une fois la partie finie. #}
+{# Affiché sur chaque téléphone une fois la partie finie. Le hub a sa version dans _hub.html. #}
 {% from "_macros.html" import avatar, person, plural with context %}
 <div class="results">
   <div class="podium">
@@ -8,7 +8,7 @@
       <p class="winner">{{ person(results.survivors[0].name) }}</p>
       {% else %}
       {# Triés par nombre de meurtres ; le détail est dans le classement juste en dessous. #}
-      <ul class="names {{ 'many' if results.survivors|length > 4 }}">
+      <ul class="names">
         {% for player in results.survivors %}<li>{{ person(player.name) }}</li>{% endfor %}
       </ul>
       {% endif %}
@@ -39,12 +39,17 @@
   <section class="reveal">
     <h2>Qui a tué qui</h2>
     <ol class="feed">
-      {% for kill in results.kills %}
+      {% for event in results.timeline %}
       <li>
-        <time>{{ kill.time|clock }}</time>
-        <div><strong>{{ person(kill.killer) }}</strong> a tué <strong>{{ person(kill.victim) }}</strong><p>{{ kill.mission|french }}</p></div>
+        <time>{{ event.time|clock }}</time>
+        {% if event.killer %}
+        <div><strong>{{ person(event.killer) }}</strong> a tué <strong>{{ person(event.victim) }}</strong><p>{{ event.mission|french }}</p></div>
+        {% else %}
+        <div><strong>{{ person(event.victim) }}</strong> a quitté la partie</div>
+        {% endif %}
       </li>
       {% endfor %}
     </ol>
   </section>
+  <a class="btn btn-ghost" href="/recap">Lire le récit complet</a>
 </div>

@@ -50,6 +50,23 @@
     setTimeout(() => screen.classList.remove("settling"), SETTLE);
   });
 
+  // --- Fin de partie sur le hub : chaque liste rétrécit jusqu'à tenir dans son cadre -----------
+  const SMALLEST = 8; // px ; en dessous, la liste défile plutôt que de devenir illisible
+  const fit = () => {
+    for (const el of all("[data-fit]")) {
+      el.style.fontSize = "";
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (size > SMALLEST && (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth)) {
+        size -= 0.5;
+        el.style.fontSize = `${size}px`;
+      }
+    }
+  };
+  body.addEventListener("htmx:afterSwap", fit);
+  window.addEventListener("resize", fit);
+  document.fonts.ready.then(fit);
+  fit();
+
   // --- Photo de profil ------------------------------------------------------------------------
   // En http:// le navigateur interdit la caméra aux pages web : on passe par l'appareil photo
   // du téléphone. L'image est recadrée ici, ce qui l'allège et efface aussi ses données GPS.

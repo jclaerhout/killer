@@ -62,6 +62,10 @@ Les missions sont dans `missions.txt`, une par ligne, relues à chaque démarrag
 3. **Chasse.** Chacun révèle sa cible et sa mission, qui se remasquent après 10 secondes. Mission accomplie : « J'ai tué ma cible ».
 4. **Confirmation.** La victime confirme sur son téléphone. Le tueur hérite alors de sa cible et de sa mission. Si elle conteste, réglez-le de vive voix, ou tranche dans l'admin : tu n'y verras que le nom de la victime.
 5. **Fin.** Quand il reste un survivant, ou quand tu cliques sur « Terminer la partie maintenant ». Tout est révélé sur tous les écrans.
+6. **Récit.** Le hub affiche le résumé de la partie en un seul écran. Le récit complet, action par action, s'ouvre depuis chaque téléphone et se télécharge depuis l'admin.
+7. **Nouvelle partie.** « Rejouer avec les mêmes joueurs » garde les inscrits et leurs photos ; « Repartir de zéro » efface aussi les joueurs. Dans les deux cas, le récit est d'abord enregistré dans `data/recaps/`.
+
+Des inscrits traînent dans le lobby avant même de jouer ? Dans l'admin, « Vider le lobby ».
 
 Dans l'admin, touche un nom pour reconnecter ou retirer un joueur. « Annuler cet événement » revient juste avant la dernière élimination, le dernier retrait ou la fin de partie, autant de fois que nécessaire.
 
@@ -102,6 +106,8 @@ Vérifie qu'il est sur le même Wi-Fi, sans VPN, et que l'adresse commence par `
 
 **Logs.** Ils s'affichent dans le terminal : une ligne par action, sans cible, tueur, mission ni jeton. Il n'y a volontairement pas de journal d'accès, car l'heure et l'IP d'une déclaration suffiraient à trahir un tueur.
 
+**Retrouver le récit d'une partie passée.** Dans `data/recaps/`, un fichier par partie, nommé d'après son heure de début. Ouvre-le dans un navigateur.
+
 ## Pour lire le code
 
 | Fichier | Contenu |
@@ -121,7 +127,9 @@ Les tests durent environ 20 secondes :
 Les points que le cahier des charges laissait ouverts :
 
 - **La fin manuelle s'annule aussi**, comme une élimination, en cas d'appui par erreur.
-- **Nouvelle partie** n'est possible qu'une fois la partie terminée. « Rejouer avec les mêmes joueurs » ne garde pas ceux qui ont été retirés. Les résultats précédents sont effacés.
+- **Nouvelle partie** n'est possible qu'une fois la partie terminée. « Rejouer avec les mêmes joueurs » ne garde pas ceux qui ont été retirés. Les résultats précédents sont effacés, après l'enregistrement du récit. Si le récit ne peut pas être écrit, rien n'est effacé.
+- **Récit de la partie :** un fichier HTML autonome, photos comprises, qui s'ouvre sans le serveur. Il n'est accessible qu'une fois la partie finie, et n'est écrit sur le disque qu'au lancement de la suivante : tant que la fin peut être annulée, il trahirait une partie en cours. Il raconte aussi ce qui a été annulé, mais pas les reconnexions ni les photos.
+- **Hub de fin :** les listes rétrécissent jusqu'à tenir sur l'écran, sans défilement.
 - **Un joueur retiré** apparaît « a quitté la partie » sur le hub. Ses meurtres comptent dans le classement.
 - **Sans aucun meurtre**, le meilleur tueur est « Personne ».
 - **Les résultats** sont visibles par tous à la fin, même sur un téléphone sans session.

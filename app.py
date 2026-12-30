@@ -1,11 +1,13 @@
 """Couche web du killer : routes, cookies et polling. Les règles sont dans engine.py."""
 
+import base64
 import hashlib
 import hmac
 import sqlite3
 import threading
 import time
 from functools import wraps
+from pathlib import Path
 
 import segno
 from flask import (
@@ -20,6 +22,13 @@ import engine
 from engine import GameError
 
 SESSION_SECONDS = 48 * 3600
+STATIC = Path(__file__).parent / "static"
+RECAP_FONT = STATIC / "abril-fatface.woff2"
+# Le récit est autonome : ses styles et ses images sont dans la page, et rien ne s'y exécute.
+RECAP_CSP = (
+    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; "
+    "frame-ancestors 'none'; form-action 'none'; base-uri 'none'"
+)
 PIN_ATTEMPTS = 5
 PIN_WINDOW = 5 * 60  # secondes
 
@@ -54,6 +63,9 @@ def create_app(config=None):
     app.register_blueprint(bp)
     app.add_template_filter(clock)
     app.add_template_filter(french)
+    app.add_template_filter(day)
+    app.add_template_filter(duration)
+    app.add_template_filter(lambda data: base64.b64encode(data).decode(), "base64")
     app.context_processor(lambda: {"test_mode": config.test_mode})
     app.teardown_appcontext(close_db)
     app.after_request(set_headers)
@@ -84,8 +96,9 @@ def set_headers(response):
     response.headers.setdefault("Cache-Control", "no-store")
     # Le navigateur lui-même refuse tout ce qui viendrait d'ailleurs que de ce serveur.
     # blob: sert à lire la photo choisie sur le téléphone, avant de la recadrer.
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
     )
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -94,6 +107,15 @@ def set_headers(response):
 
 def clock(timestamp):
     return time.strftime("%Hh%M", time.localtime(timestamp))
+
+
+def day(timestamp):
+    return time.strftime("%d/%m/%Y", time.localtime(timestamp))
+
+
+def duration(seconds):
+    hours, minutes = divmod(int(seconds) // 60, 60)
+    return f"{hours}\u00a0h\u00a0{minutes:02d}" if hours else f"{minutes}\u00a0min"
 
 
 def french(text):
@@ -162,7 +184,7 @@ def run_action(action):
     except GameError as error:
         current_app.logger.info("%s : refusé (%s)", request.endpoint, error)
         return str(error)
-    except (engine.InvariantError, sqlite3.Error):
+    except (engine.InvariantError, sqlite3.Error, OSError):  # OSError : récit impossible à écrire
         current_app.logger.exception("%s : annulé, rien n'a été enregistré", request.endpoint)
         return "Petit souci technique, rien n'a été enregistré. Réessaie."
     current_app.logger.info("%s : ok", request.endpoint)
@@ -321,6 +343,42 @@ def hub_poll():
     return poll("hub", hub_view())
 
 
+# --- Récit de la partie ------------------------------------------------------------------
+
+
+def recap_name(recap):
+    started = time.localtime(recap["results"]["started_at"])
+    return time.strftime("killer-%Y-%m-%d-%Hh%Mm%S.html", started)
+
+
+def render_recap(recap):
+    return render_template("recap.html", font=RECAP_FONT.read_bytes(), **recap)
+
+
+def save_recap(recap):
+    """Garde le récit dans data/recaps/ avant que la partie soit effacée de la base.
+
+    Pas avant : tant que la fin peut être annulée, ce fichier trahirait une partie en cours.
+    """
+    folder = current_app.config["KILLER"].data_dir / "recaps"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    draft = folder / "recap.tmp"
+    draft.write_text(render_recap(recap), encoding="utf-8")
+    draft.replace(folder / recap_name(recap))
+
+
+@bp.get("/recap")
+def recap():
+    try:
+        story = engine.recap(db())
+    except GameError as error:
+        return message_page(str(error)), 403
+    headers = {"Content-Security-Policy": RECAP_CSP}
+    if "download" in request.args:
+        headers["Content-Disposition"] = f'attachment; filename="{recap_name(story)}"'
+    return render_recap(story), headers
+
+
 # --- Admin -----------------------------------------------------------------------------
 
 
@@ -409,6 +467,12 @@ def admin_kick():
     return admin_action(lambda: engine.kick_from_lobby(db(), form_id("player_id")))
 
 
+@bp.post("/admin/clear")
+@admin_only
+def admin_clear():
+    return admin_action(lambda: engine.clear_lobby(db()))
+
+
 @bp.post("/admin/remove")
 @admin_only
 def admin_remove():
@@ -455,4 +519,4 @@ def admin_end():
 @admin_only
 def admin_new():
     keep = request.form.get("keep") == "1"
-    return admin_action(lambda: engine.new_game(db(), keep_players=keep))
+    return admin_action(lambda: engine.new_game(db(), keep, archive=save_recap))

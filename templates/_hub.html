@@ -72,5 +72,57 @@
 </div>
 
 {% else %}
-{% include "_results.html" %}
+{# Personne ne fait défiler l'écran commun : app.js réduit chaque liste [data-fit] pour
+   qu'elle tienne en entier. Le détail complet est dans le récit, sur les téléphones. #}
+<div class="hub-end">
+  <header class="hub-podium">
+    <section>
+      <h2>{{ "Dernier survivant" if results.survivors|length == 1 else "Survivants" }}</h2>
+      {% if results.survivors|length == 1 %}
+      <p class="winner">{{ person(results.survivors[0].name) }}</p>
+      {% else %}
+      <p class="winner winner-many">{% for player in results.survivors %}{{ person(player.name) }} {% endfor %}</p>
+      {% endif %}
+    </section>
+    <section>
+      <h2>{{ "Meilleurs tueurs" if results.best_killers|length > 1 else "Meilleur tueur" }}</h2>
+      <p class="winner {{ 'winner-many' if results.best_killers|length > 1 }}">{% for name in results.best_killers %}{{ person(name) }} {% else %}Personne{% endfor %}</p>
+    </section>
+  </header>
+  <p class="hub-figures">
+    <span><b>{{ (results.ended_at - results.started_at)|duration }}</b> de jeu</span>
+    <span><b>{{ results.kill_count }}</b> {{ "meurtre" if results.kill_count < 2 else "meurtres" }}</span>
+    <span><b>{{ results.contests }}</b> {{ "contestation" if results.contests < 2 else "contestations" }}</span>
+    <span class="hint">Le récit complet est sur ton téléphone.</span>
+  </p>
+  <section class="ranking">
+    <h2>Classement</h2>
+    <ol data-fit>
+      {% for player in results.ranking %}
+      <li class="{{ player.status }}">
+        <span class="rank">{{ player.rank }}</span>
+        <span class="who">{{ person(player.name) }}{% if player.status == "removed" %} <small>(parti)</small>{% endif %}</span>
+        <span class="score">{{ player.kills }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  <section class="hub-story">
+    <h2>Qui a tué qui</h2>
+    <ol data-fit>
+      {% for event in results.timeline %}
+      <li>
+        <time>{{ event.time|clock }}</time>
+        {% if event.killer %}
+        <div><strong>{{ event.killer }}</strong> a tué <strong>{{ event.victim }}</strong><p>{{ event.mission|french }}</p></div>
+        {% else %}
+        <div><strong>{{ event.victim }}</strong> a quitté la partie</div>
+        {% endif %}
+      </li>
+      {% else %}
+      <li class="hint">Aucun meurtre ce soir. Suspect.</li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
 {% endif %}
