@@ -57,7 +57,7 @@ Les missions sont dans `missions.txt`, une par ligne, relues à chaque démarrag
 
 ## Déroulé d'une partie
 
-1. **Lobby.** Ouvre `/hub` sur l'iPad : il affiche les deux étapes, le Wi-Fi puis le QR code. Chacun entre son prénom, puis prend une photo ou en choisit une. Toi aussi.
+1. **Lobby.** Ouvre `/hub` sur l'iPad : il affiche les deux étapes, le Wi-Fi puis le QR code, et les règles du jeu. Chacun entre son prénom, puis prend une photo ou en choisit une. Toi aussi.
 2. **Démarrage.** Dans `/admin`, « Démarrer la partie ». Plus personne ne peut s'inscrire ensuite.
 3. **Chasse.** Chacun révèle sa cible et sa mission, qui se remasquent après 10 secondes. Mission accomplie : « J'ai tué ma cible ».
 4. **Confirmation.** La victime confirme sur son téléphone. Le tueur hérite alors de sa cible et de sa mission. Si elle conteste, réglez-le de vive voix, ou tranche dans l'admin : tu n'y verras que le nom de la victime.

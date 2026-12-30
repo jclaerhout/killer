@@ -25,9 +25,20 @@
       </div>
     </li>
   </ol>
+  <section class="hub-rules">
+    <h2>Les règles</h2>
+    <ol>
+      <li><strong>Ta proie</strong> Au coup d'envoi, ton téléphone te donne une cible et une mission. Garde-les secrètes.</li>
+      <li><strong>Le piège</strong> Fais accomplir la mission à ta cible, jamais à son insu&nbsp;: elle doit pouvoir flairer le coup.</li>
+      <li><strong>Le meurtre</strong> Appuie sur «&nbsp;J'ai tué ma cible&nbsp;». Elle confirme sur son téléphone, ou conteste.</li>
+      <li><strong>L'héritage</strong> Tu prends sa cible et sa mission, et la chasse continue.</li>
+      <li><strong>Le silence</strong> Cet écran annonce les morts, jamais les tueurs. Si tu meurs, ne révèle rien.</li>
+      <li><strong>La gloire</strong> Deux titres&nbsp;: dernier survivant et meilleur tueur.</li>
+    </ol>
+  </section>
   <section class="hub-players">
     <h2>{{ plural(total, "joueur inscrit", "joueurs inscrits") }}</h2>
-    <ul class="faces {{ 'dense' if alive|length > 8 }}">
+    <ul class="faces {{ 'dense' if alive|length > 5 }}">
       {% for player in alive %}<li data-key="{{ player }}">{{ person(player) }}</li>{% endfor %}
     </ul>
   </section>

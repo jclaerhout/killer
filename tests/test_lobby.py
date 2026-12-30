@@ -78,6 +78,15 @@ def test_hub_lobby_explains_how_to_join(party):
     assert html.count("<svg") == 2
 
 
+def test_hub_shows_the_rules_only_before_the_game(party):
+    party.join("Ana", "Bob", "Cid")
+    assert "Les règles" in party.see_hub()
+    engine.start_game(party.conn, MISSIONS)
+    assert "Les règles" not in party.see_hub()
+    engine.end_game(party.conn)
+    assert "Les règles" not in party.see_hub()
+
+
 def test_wifi_qr_holds_the_network_and_its_password(config, monkeypatch):
     seen = []
     monkeypatch.setattr(web, "qr_code", lambda text: seen.append(text) or "")
