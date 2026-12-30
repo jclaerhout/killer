@@ -398,7 +398,7 @@ def admin_view():
     config = current_app.config["KILLER"]
     view = engine.admin_view(db())
     try:
-        view["mission_count"] = len(engine.load_missions(config.missions_file))
+        view["mission_count"] = sum(map(len, engine.load_missions(config.missions_file)))
     except GameError:
         view["mission_count"] = 0
     for player in view["players"]:
@@ -458,7 +458,12 @@ def admin_poll():
 @admin_only
 def admin_start():
     path = current_app.config["KILLER"].missions_file
-    return admin_action(lambda: engine.start_game(db(), engine.load_missions(path)))
+
+    def start():
+        priority, others = engine.load_missions(path)
+        engine.start_game(db(), others, priority=priority)
+
+    return admin_action(start)
 
 
 @bp.post("/admin/kick")

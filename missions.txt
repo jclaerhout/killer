@@ -16,34 +16,32 @@
 #
 # Il en faut au moins autant que de joueurs.
 #
-#
-#
-#
-#
-#
+# Un « ! » en début de ligne rend une mission prioritaire : elle est toujours
+# distribuée avant les autres. Qui la reçoit reste tiré au sort.
 
-L'épicurien : lui faire dire « c'est bon » ou « c'est délicieux » les yeux fermés, en dégustant quelque chose.
-Le philosophe : lui faire dire « c'est vrai » ou « c'est tellement vrai » après une grande phrase très sérieuse de ta part.
-Le maître de cérémonie : lui faire lever son verre, quel qu'en soit le contenu, en l'honneur d'un aliment du buffet.
-Le détective : lui faire te demander « Tu vas où ? » ou « Où tu vas ? » quand tu t'éloignes du groupe.
-La star : lui faire prendre un selfie avec toi, avec son propre téléphone.
-Le supporter : lui faire applaudir quelque chose qui ne le mérite pas du tout.
-Le perroquet : lui faire répéter mot pour mot une phrase que tu viens de dire.
-Le grand romantique : lui faire dire « C'est la magie du Nouvel An ».
-Le lutin farceur : lui faire dire « Ho ho ho ! ».
-Le champion des checks : lui faire enchaîner un check de la main, puis un check du coude avec toi.
-Le comploteur : lui faire s'essuyer le visage ou se regarder dans un miroir pour une trace qui n'existe pas.
-Le météorologue : lui faire regarder par la fenêtre pour te dire le temps qu'il fait.
-La rock star : lui faire prendre une pose de star dans la fumée ou dans la lumière d'une lampe.
-Le chorégraphe : lui faire reproduire un pas de danse que tu viens de lui montrer.
-Le chanteur de charme : lui faire chanter à voix haute au moins une phrase d'une chanson.
-Le voyant : lui faire te montrer la paume de sa main pour que tu y lises son avenir en 2027.
-Le dresseur : lui faire demander au chien de s'asseoir ou de donner la patte.
-L'interprète canin : lui faire dire à voix haute ce que le chien est en train de penser.
-L'éclairagiste : lui faire donner son avis sur la couleur ou l'emplacement d'une lampe d'ambiance.
-Le maître du temps : lui faire compter à rebours à voix haute, de 5 à 0 au minimum, avant 23h55.
-Le paparazzi : lui faire prendre une photo du chien et te la montrer.
-Le magicien : lui faire choisir une carte, un chiffre ou un objet pour un tour de magie que tu rateras.
-Le fantôme : lui faire dire « Bouh ! » ou imiter un fantôme, avec ou sans fumée.
-Le chuchoteur : lui faire te répondre en chuchotant, alors que rien ne l'exige.
-Le marieur : lui faire faire un compliment au chien, à voix haute, en l'appelant par son nom.
+! L'épicurien : lui faire dire « c'est bon » ou « c'est délicieux » les yeux fermés, en dégustant quelque chose.
+! Le philosophe : lui faire dire « c'est vrai » ou « c'est tellement vrai » après une grande phrase très sérieuse de ta part.
+! Le maître de cérémonie : lui faire lever son verre, quel qu'en soit le contenu, en l'honneur d'un aliment du buffet.
+! Le détective : lui faire te demander « Tu vas où ? » ou « Où tu vas ? » quand tu t'éloignes du groupe.
+! La star : lui faire prendre un selfie avec toi, avec son propre téléphone.
+! Le supporter : lui faire applaudir quelque chose qui ne le mérite pas du tout.
+! Le perroquet : lui faire répéter mot pour mot une phrase que tu viens de dire.
+! Le grand romantique : lui faire dire « C'est la magie du Nouvel An ».
+! Le lutin farceur : lui faire dire « Ho ho ho ! ».
+! Le champion des checks : lui faire enchaîner un check de la main, puis un check du coude avec toi.
+! Le comploteur : lui faire s'essuyer le visage ou se regarder dans un miroir pour une trace qui n'existe pas.
+
+L'architecte : lui faire construire un château de cartes ou de gobelets d'au moins trois étages.
+Le portraitiste : lui faire dessiner ton portrait sur un bout de papier, puis le signer.
+Le pilote : lui faire plier un avion en papier et le lancer devant toi.
+La maîtresse d'école : lui faire écrire son prénom de la main qu'il n'utilise jamais.
+Le présentateur météo : lui faire annoncer le temps qu'il fera demain, debout, comme à la télé.
+Le chorégraphe : lui faire danser la Macarena avec toi, au moins un tour complet.
+Le frileux : lui faire enfiler un de tes vêtements, veste, écharpe ou bonnet.
+Le magicien : lui faire choisir une carte, puis dire « abracadabra » à voix haute.
+Le poète : lui faire inventer deux vers qui riment avec ton prénom.
+L'arbitre : lui faire jouer à pierre-papier-ciseaux avec toi, en trois manches gagnantes.
+Le touriste perdu : lui faire dessiner un plan pour aller du salon aux toilettes.
+Le biographe : lui faire écrire une résolution pour 2027 et te la confier.
+Le groom : lui faire porter ton sac ou ton manteau d'une pièce à l'autre.
+L'espion : lui faire apprendre une poignée de main secrète et la refaire sans faute avec toi.

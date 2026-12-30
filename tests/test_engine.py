@@ -109,10 +109,37 @@ def test_start_twice_changes_nothing(conn):
 
 def test_missions_file(tmp_path):
     path = tmp_path / "missions.txt"
-    path.write_text("# titre\n\n  une \ndeux\nune\n", encoding="utf-8")
-    assert engine.load_missions(path) == ["une", "deux"]
+    path.write_text("# titre\n\n  une \ndeux\nune\n!\n! trois\n!quatre\ntrois\n", encoding="utf-8")
+    assert engine.load_missions(path) == (["trois", "quatre"], ["une", "deux"])
     with pytest.raises(GameError):
         engine.load_missions(tmp_path / "absent.txt")
+
+
+@pytest.mark.parametrize("count", [3, 11, 12, 16])
+def test_priority_missions_are_always_used_first(conn, count):
+    priority, others = MISSIONS[:11], MISSIONS[11:25]
+    for i in range(count):
+        engine.join(conn, f"Joueur {i}")
+    holders = set()
+    for _ in range(8):
+        engine.start_game(conn, others, priority=priority)
+        assert_invariant(conn)
+        dealt = [m["text"] for m in conn.execute("SELECT text FROM missions ORDER BY id")]
+        assert len(set(dealt)) == count
+        assert len(set(dealt) & set(priority)) == min(count, 11)
+        holders.add(tuple(dealt))
+        engine.end_game(conn)
+        engine.new_game(conn, keep_players=True)
+    assert len(holders) > 1, "qui reçoit quelle mission doit rester imprévisible"
+
+
+def test_priority_missions_count_as_available(conn):
+    for name in ABCD:
+        engine.join(conn, name)
+    with pytest.raises(GameError, match="3 pour 4"):
+        engine.start_game(conn, MISSIONS[:1], priority=MISSIONS[1:3])
+    engine.start_game(conn, MISSIONS[:2], priority=MISSIONS[2:4])
+    assert_invariant(conn)
 
 
 # --- Élimination et héritage --------------------------------------------------------

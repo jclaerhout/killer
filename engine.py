@@ -402,28 +402,38 @@ def use_reconnect(conn, reconnect_token):
 
 
 def load_missions(path):
-    """Une mission par ligne ; lignes vides, commentaires # et doublons ignorés."""
+    """Renvoie (prioritaires, autres). Une mission par ligne, prioritaire si elle commence
+    par « ! » ; lignes vides, commentaires # et doublons ignorés."""
     try:
         with open(path, encoding="utf-8-sig") as f:
             lines = [line.strip() for line in f]
     except (OSError, UnicodeDecodeError):
         raise GameError("Le fichier des missions est introuvable ou illisible.") from None
-    return list(dict.fromkeys(line for line in lines if line and not line.startswith("#")))
+    priority, others = {}, {}  # des dict pour garder l'ordre du fichier sans doublon
+    for line in lines:
+        text = line.removeprefix("!").strip()
+        if text and not line.startswith("#"):
+            (priority if line.startswith("!") else others)[text] = None
+    return list(priority), [text for text in others if text not in priority]
 
 
-def start_game(conn, missions, rng=SystemRandom()):
+def start_game(conn, missions, rng=SystemRandom(), priority=()):
+    """Les missions prioritaires servent toutes avant qu'on pioche dans les autres.
+    Qui reçoit laquelle reste tiré au sort : l'organisateur joue aussi."""
     with transaction(conn):
         _require(conn, "lobby")
         loop = [row["id"] for row in conn.execute("SELECT id FROM players ORDER BY id")]
         if len(loop) < MIN_PLAYERS:
             raise GameError(f"Il faut au moins {MIN_PLAYERS} joueurs pour commencer.")
-        if len(missions) < len(loop):
-            raise GameError(
-                f"Pas assez de missions : {len(missions)} pour {len(loop)} joueurs."
-            )
+        available = len(priority) + len(missions)
+        if available < len(loop):
+            raise GameError(f"Pas assez de missions : {available} pour {len(loop)} joueurs.")
+        drawn = list(rng.sample(priority, min(len(priority), len(loop))))
+        drawn += rng.sample(missions, len(loop) - len(drawn))
+        rng.shuffle(drawn)  # sinon les prioritaires se suivraient dans la boucle
         rng.shuffle(loop)
         _log(conn, "start", detail=str(len(loop)))
-        for i, text in enumerate(rng.sample(missions, len(loop))):
+        for i, text in enumerate(drawn):
             mission_id = conn.execute(
                 "INSERT INTO missions (text) VALUES (?)", (text,)
             ).lastrowid

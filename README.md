@@ -53,7 +53,7 @@ Relance `./run.sh` après une modification.
 
 L'IP est relue en permanence : si elle change, le QR code du hub se met à jour en 3 secondes, sans relance. Si `INTERFACE` n'a pas d'adresse (câble débranché), c'est la route par défaut qui sert.
 
-Les missions sont dans `missions.txt`, une par ligne, relues à chaque démarrage de partie. Il en faut au moins autant que de joueurs. Pour ne pas te gâcher la surprise, fais-les relire par quelqu'un qui ne joue pas.
+Les missions sont dans `missions.txt`, une par ligne, relues à chaque démarrage de partie. Il en faut au moins autant que de joueurs. Un `!` en début de ligne rend une mission **prioritaire** : ces missions-là sont toutes distribuées avant qu'on pioche dans les autres. Pour ne pas te gâcher la surprise, fais-les relire par quelqu'un qui ne joue pas.
 
 ## Déroulé d'une partie
 
@@ -129,6 +129,7 @@ Les points que le cahier des charges laissait ouverts :
 - **La fin manuelle s'annule aussi**, comme une élimination, en cas d'appui par erreur.
 - **Nouvelle partie** n'est possible qu'une fois la partie terminée. « Rejouer avec les mêmes joueurs » ne garde pas ceux qui ont été retirés. Les résultats précédents sont effacés, après l'enregistrement du récit. Si le récit ne peut pas être écrit, rien n'est effacé.
 - **Récit de la partie :** un fichier HTML autonome, photos comprises, qui s'ouvre sans le serveur. Il n'est accessible qu'une fois la partie finie, et n'est écrit sur le disque qu'au lancement de la suivante : tant que la fin peut être annulée, il trahirait une partie en cours. Il raconte aussi ce qui a été annulé, mais pas les reconnexions ni les photos.
+- **Missions prioritaires :** elles sortent toujours, mais qui reçoit laquelle reste tiré au sort, puisque l'organisateur joue aussi. Avec moins de joueurs que de missions prioritaires, on pioche parmi elles.
 - **Hub de fin :** les listes rétrécissent jusqu'à tenir sur l'écran, sans défilement.
 - **Un joueur retiré** apparaît « a quitté la partie » sur le hub. Ses meurtres comptent dans le classement.
 - **Sans aucun meurtre**, le meilleur tueur est « Personne ».
