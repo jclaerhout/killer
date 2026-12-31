@@ -31,17 +31,14 @@
 ! Le champion des checks : lui faire enchaîner un check de la main, puis un check du coude avec toi.
 ! Le comploteur : lui faire s'essuyer le visage ou se regarder dans un miroir pour une trace qui n'existe pas.
 
-L'architecte : lui faire construire un château de cartes ou de gobelets d'au moins trois étages.
-Le portraitiste : lui faire dessiner ton portrait sur un bout de papier, puis le signer.
-Le pilote : lui faire plier un avion en papier et le lancer devant toi.
-La maîtresse d'école : lui faire écrire son prénom de la main qu'il n'utilise jamais.
-Le présentateur météo : lui faire annoncer le temps qu'il fera demain, debout, comme à la télé.
-Le chorégraphe : lui faire danser la Macarena avec toi, au moins un tour complet.
-Le frileux : lui faire enfiler un de tes vêtements, veste, écharpe ou bonnet.
-Le magicien : lui faire choisir une carte, puis dire « abracadabra » à voix haute.
-Le poète : lui faire inventer deux vers qui riment avec ton prénom.
-L'arbitre : lui faire jouer à pierre-papier-ciseaux avec toi, en trois manches gagnantes.
-Le touriste perdu : lui faire dessiner un plan pour aller du salon aux toilettes.
-Le biographe : lui faire écrire une résolution pour 2027 et te la confier.
+! Le pilote : lui faire plier un avion en papier et le lancer devant toi.
+! Le chorégraphe : lui faire danser la Macarena avec toi, au moins un tour complet.
+! Le frileux : lui faire enfiler un de tes vêtements, veste, écharpe ou bonnet.
+! L'espion : lui faire apprendre une poignée de main secrète et la refaire sans faute avec toi.
+! L'arbitre : lui faire jouer à pierre-papier-ciseaux avec toi, en trois manches gagnantes.
+! Le prof : lui faire corriger une erreur que tu as faite exprès, à l'oral ou à l'écrit.
+! Le maçon : lui faire taper sur au moins deux murs de la pièce pour savoir s'ils sont porteurs.
+
 Le groom : lui faire porter ton sac ou ton manteau d'une pièce à l'autre.
-L'espion : lui faire apprendre une poignée de main secrète et la refaire sans faute avec toi.
+Le biographe : lui faire noter une résolution pour 2027 et te la confier.
+Le touriste perdu : lui faire dessiner un plan pour aller du salon aux toilettes.
