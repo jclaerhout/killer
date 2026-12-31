@@ -299,6 +299,17 @@ s .person > span:last-child { text-decoration: line-through; }
 .names-out { font-size: 1.35em; color: var(--rose); }
 .names-out.dense { font-size: 1.05em; }
 .names-out.dense > li { margin-right: 0.7em; }
+/* Par-dessus l'écran, mais seulement jusqu'au premier appui. */
+.sound {
+  position: fixed;
+  z-index: 8;
+  bottom: 1em;
+  left: 50%;
+  width: auto;
+  font-size: 1.4em;
+  transform: translateX(-50%);
+}
+.sound:active { transform: translateX(-50%); }
 .is-new { animation: arrive 1.2s ease-out; }
 @keyframes arrive { from { color: var(--gold); opacity: 0; transform: translateY(0.4em); } }
 

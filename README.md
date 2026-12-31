@@ -65,6 +65,8 @@ Les missions sont dans `missions.txt`, une par ligne, relues à chaque démarrag
 6. **Récit.** Le hub affiche le résumé de la partie en un seul écran. Le récit complet, action par action, s'ouvre depuis chaque téléphone et se télécharge depuis l'admin.
 7. **Nouvelle partie.** « Rejouer avec les mêmes joueurs » garde les inscrits et leurs photos ; « Repartir de zéro » efface aussi les joueurs. Dans les deux cas, le récit est d'abord enregistré dans `data/recaps/`.
 
+**Sons.** L'écran commun joue un gong au démarrage, un cri à chaque meurtre confirmé et une fanfare à la fin. Le navigateur l'interdit tant qu'on n'a pas appuyé une fois sur « Activer le son ». Pour changer un son, remplace `start.mp3`, `kill.mp3` ou `end.mp3` dans `static/sounds/`, puis recharge le hub.
+
 Des inscrits traînent dans le lobby avant même de jouer ? Dans l'admin, « Vider le lobby ».
 
 Dans l'admin, touche un nom pour reconnecter ou retirer un joueur. « Annuler cet événement » revient juste avant la dernière élimination, le dernier retrait ou la fin de partie, autant de fois que nécessaire.
@@ -80,6 +82,7 @@ Dans l'admin, touche un nom pour reconnecter ou retirer un joueur. « Annuler ce
 - [ ] iPad : verrouillage automatique sur « Jamais » (Réglages, Luminosité et affichage), branché.
 - [ ] iPad : `/hub` ajouté à l'écran d'accueil depuis Safari, pour l'avoir en plein écran.
 - [ ] Télé comme écran commun : ouvrir `/hub` dans son navigateur, et désactiver l'économiseur d'écran et l'arrêt automatique.
+- [ ] Télé : « Activer le son » pressé sur le hub (un gong confirme), volume réglé. À refaire si la page est rechargée.
 - [ ] Un tour complet testé avec **un iPhone et un Android**.
 - [ ] Code PIN noté, et `/admin` ouvert sur ton téléphone.
 - [ ] Mode test arrêté.
@@ -118,6 +121,7 @@ Vérifie qu'il est sur le même Wi-Fi, sans VPN, et que l'adresse commence par `
 | `config.py` | `.env`, clé secrète, détection de l'IP |
 | `templates/_*.html` | Les fragments rechargés toutes les 3 secondes |
 | `static/app.js` | Masquage des secrets, recadrage et envoi des photos, confort du polling, bandeau de reconnexion |
+| `static/sound.js` | Les sons de l'écran commun |
 
 Les tests durent environ 20 secondes :
 
@@ -132,6 +136,7 @@ Les points que le cahier des charges laissait ouverts :
 - **Récit de la partie :** un fichier HTML autonome, photos comprises, qui s'ouvre sans le serveur. Il n'est accessible qu'une fois la partie finie, et n'est écrit sur le disque qu'au lancement de la suivante : tant que la fin peut être annulée, il trahirait une partie en cours. Il raconte aussi ce qui a été annulé, mais pas les reconnexions ni les photos.
 - **Missions prioritaires :** elles sortent toujours, mais qui reçoit laquelle reste tiré au sort, puisque l'organisateur joue aussi. Avec moins de joueurs que de missions prioritaires, on pioche parmi elles.
 - **Hub sur une télé :** il doit marcher sur une Samsung de 2021, dont le navigateur date de 2019 (Chromium 76). Deux expressions de `static/htmx.min.js` ont donc été réécrites à l'identique dans une syntaxe plus ancienne ; à refaire si on met HTMX à jour (un test le vérifie).
+- **Sons :** ils suivent ce que le hub affiche, donc jamais avant la confirmation d'un meurtre. Une annulation, un retrait ou un rechargement de page ne jouent rien. Si le dernier meurtre finit la partie, le cri passe avant la fanfare.
 - **Hub de fin :** les listes rétrécissent jusqu'à tenir sur l'écran, sans défilement.
 - **Un joueur retiré** apparaît « a quitté la partie » sur le hub. Ses meurtres comptent dans le classement.
 - **Sans aucun meurtre**, le meilleur tueur est « Personne ».

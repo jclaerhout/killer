@@ -1,6 +1,6 @@
 {% from "_macros.html" import avatar, person, plural with context %}
 {% if status == "lobby" %}
-<div class="hub-lobby">
+<div class="hub-lobby" data-status="lobby" data-deaths="0">
   <header>
     <h1 class="title">Killer</h1>
     <p class="lead">Ne fais confiance à personne.</p>
@@ -45,7 +45,7 @@
 </div>
 
 {% elif status == "running" %}
-<div class="hub-running">
+<div class="hub-running" data-status="running" data-deaths="{{ feed|length }}">
   <header class="hub-count">
     <p class="number">{{ alive|length }}</p>
     <p class="lead">encore en vie<br>sur {{ total }}</p>
@@ -85,7 +85,7 @@
 {% else %}
 {# Personne ne fait défiler l'écran commun : app.js réduit chaque liste [data-fit] pour
    qu'elle tienne en entier. Le détail complet est dans le récit, sur les téléphones. #}
-<div class="hub-end">
+<div class="hub-end" data-status="finished" data-deaths="{{ results.kill_count }}">
   <header class="hub-podium">
     <section>
       <h2>{{ "Dernier survivant" if results.survivors|length == 1 else "Survivants" }}</h2>

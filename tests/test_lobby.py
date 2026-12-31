@@ -89,11 +89,39 @@ def test_hub_shows_the_rules_only_before_the_game(party):
 
 def test_hub_runs_on_a_2021_tv(party):
     """Chromium 76 : une seule expression trop récente, et le hub ne se met plus à jour."""
-    for name in ("htmx.min.js", "app.js"):
+    for name in ("htmx.min.js", "app.js", "sound.js"):
         script = party.hub.get(f"/static/{name}").text
         assert not re.search(r"\?\.[a-zA-Z_$\[(]|\?\?", script), name
     css = re.sub(r"/\*.*?\*/", "", party.hub.get("/static/style.css").text, flags=re.S)
     assert not re.search(r"clamp\(|\bmin\(|\bmax\(|\binset:", css)
+
+
+def test_hub_tells_sound_js_what_just_happened(party):
+    """sound.js compare ces deux valeurs d'un écran à l'autre : statut et nombre de morts."""
+    def state():
+        return re.search(r'data-status="(\w+)" data-deaths="(\d+)"', party.see_hub()).groups()
+
+    party.join("Ana", "Bob", "Cid")
+    assert state() == ("lobby", "0")
+    engine.start_game(party.conn, MISSIONS)
+    assert state() == ("running", "0")
+    for deaths, expected in ((1, "running"), (2, "finished")):
+        killer = next(p for p in players(party.conn).values() if p["status"] == "alive")
+        engine.declare_kill(party.conn, killer["id"], killer["target_id"])
+        assert state() == ("running", str(deaths - 1))  # déclaré, pas confirmé : rien à entendre
+        kill = party.conn.execute("SELECT MAX(id) FROM kills").fetchone()[0]
+        engine.confirm_kill(party.conn, kill)
+        assert state() == (expected, str(deaths))
+    engine.undo_last(party.conn, engine.admin_view(party.conn)["undo"]["id"])
+    assert state() == ("running", "1")
+
+
+def test_sounds_are_only_for_the_hub(party):
+    party.join("Ana")
+    assert "sound.js" in party.see_hub() and "sound.js" not in party.see("Ana")
+    for name in ("start", "kill", "end"):
+        response = party.hub.get(f"/static/sounds/{name}.mp3")
+        assert response.status_code == 200 and response.mimetype == "audio/mpeg"
 
 
 def test_wifi_qr_holds_the_network_and_its_password(config, monkeypatch):

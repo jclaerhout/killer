@@ -5,11 +5,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <script src="/static/sound.js?v={{ static_version }}" defer></script>
   {% endif %}
 {% endblock %}
 {% block body_class %}{{ name }}{% endblock %}
 {% block body %}
 {{ screen }}
+{% if name == "hub" %}
+{# Affiché par sound.js tant que le navigateur bloque le son. #}
+<button id="sound" class="btn btn-primary sound" type="button" hidden>Activer le son</button>
+{% endif %}
 {% if name == "player" %}
 {# Hors de #screen : le polling ne doit pas les remplacer pendant que l'appareil photo est ouvert. #}
 <input id="photo-camera" type="file" accept="image/*" capture="user" hidden>

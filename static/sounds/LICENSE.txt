@@ -1,0 +1,12 @@
+Sons libres de droits (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/),
+pris sur OpenGameArt puis remixés pour le killer.
+
+start.mp3  gong de « 100 CC0 SFX », par rubberduck, ralenti
+           https://opengameart.org/content/100-cc0-sfx
+           + impact de « Horror Hit Soundpack 1 », par psychhead_
+           https://opengameart.org/content/horror-hit-soundpack-1
+kill.mp3   le même impact
+           + « Female high pitched scream SFX », par WuxiaScrub
+           https://opengameart.org/content/female-high-pitched-scream-sfx
+end.mp3    « Victory Fanfare Short », par cynicmusic
+           https://opengameart.org/content/victory-fanfare-short
